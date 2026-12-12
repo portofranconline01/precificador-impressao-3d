@@ -6,6 +6,9 @@
   const db = window.supabase && dbConfig ? window.supabase.createClient(dbConfig.url, dbConfig.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "forma3d-auth" } }) : null;
   const money = value => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number.isFinite(value) ? value : 0);
   const numberPt = (value, digits = 1) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(Number.isFinite(value) ? value : 0);
+  // Orçamentos vão direto para o WhatsApp comercial.
+  const WHATSAPP = "5599981150506";
+  const quoteLink = name => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero um orçamento do modelo: ${name}`)}`;
   const safeUrl = value => { try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; } catch { return ""; } };
 
   let products = [];
@@ -92,16 +95,24 @@
     desc.textContent = item.description || "Modelo produzido em impressão 3D.";
     const meta = document.createElement("div");
     meta.className = "product-meta";
-    const label = document.createElement("span");
-    label.innerHTML = "<small>VALOR</small>";
-    const price = document.createElement("strong");
-    price.textContent = money(item.price);
-    label.append(price);
-    const process = document.createElement("span");
-    process.className = "product-process";
-    process.textContent = item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
-    meta.append(label, process);
-    info.append(title, desc, meta);
+    if (Number.isFinite(item.price)) {
+      const label = document.createElement("span");
+      label.innerHTML = "<small>VALOR</small>";
+      const price = document.createElement("strong");
+      price.textContent = money(item.price);
+      label.append(price);
+      const process = document.createElement("span");
+      process.className = "product-process";
+      process.textContent = item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
+      meta.append(label, process);
+    }
+    const quote = document.createElement("a");
+    quote.className = "product-quote";
+    quote.href = quoteLink(item.name);
+    quote.target = "_blank";
+    quote.rel = "noopener";
+    quote.textContent = "Orçamento no WhatsApp ↗";
+    info.append(title, desc, meta, quote);
     card.append(imageWrap, info);
     return card;
   }
@@ -180,9 +191,12 @@
   function updatePreview() {
     const out = $("#product-price-preview");
     const detail = $("#product-price-detail");
-    if (!rates) { out.textContent = "Defina os custos primeiro"; detail.textContent = "Aba Custos e margem."; return; }
-    const r = priceFor(Number($("#product-grams").value), Number($("#product-hours").value), rates);
-    if (!r) { out.textContent = "—"; detail.textContent = "Informe o material e o tempo."; return; }
+    if (!rates) { out.textContent = "Defina os custos"; detail.textContent = "Aba Custos e margem."; return; }
+    const gramsRaw = $("#product-grams").value;
+    const hoursRaw = $("#product-hours").value;
+    if (gramsRaw === "" && hoursRaw === "") { out.textContent = "Sem valor"; detail.textContent = "Só orçamento no WhatsApp."; return; }
+    const r = priceFor(Number(gramsRaw), Number(hoursRaw), rates);
+    if (!r) { out.textContent = "—"; detail.textContent = "Informe gramas e horas."; return; }
     out.textContent = money(r.price);
     detail.textContent = `Custo ${money(r.cost)} + margem de ${rates.markup}%`;
   }
@@ -284,20 +298,23 @@
   $("#product-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (!currentAdmin) return toast("Entre na área administrativa.");
-    if (!rates) return toast("Defina os custos e a margem antes de publicar.");
     const name = $("#product-name").value.trim();
     const description = $("#product-description").value.trim();
     const category = $("#product-category").value.trim();
     const rawImage = $("#product-image").value.trim();
     const image = safeUrl(rawImage);
-    const grams = Number($("#product-grams").value);
-    const hours = Number($("#product-hours").value);
+    const gramsRaw = $("#product-grams").value;
+    const hoursRaw = $("#product-hours").value;
+    const grams = gramsRaw === "" ? null : Number(gramsRaw);
+    const hours = hoursRaw === "" ? null : Number(hoursRaw);
     if (!name) return toast("Informe o nome do modelo.");
     if (rawImage && !image) return toast("A imagem precisa usar um endereço HTTPS ou HTTP válido.");
-    const calc = priceFor(grams, hours, rates);
-    if (!calc) return toast("Informe o material e o tempo de impressão.");
+    // Sem gramas e horas, o modelo fica sem valor e só mostra o orçamento no WhatsApp.
+    const hasCost = grams !== null || hours !== null;
+    if (hasCost && (!rates || !priceFor(grams, hours, rates))) return toast("Para calcular o valor, informe gramas e horas e defina os custos.");
+    const calc = hasCost ? priceFor(grams, hours, rates) : null;
     const base = {
-      id: editId || crypto.randomUUID(), name, description, category, image, grams, hours, price: calc.price,
+      id: editId || crypto.randomUUID(), name, description, category, image, grams, hours, price: calc ? calc.price : null,
       createdAt: editId ? products.find(p => p.id === editId)?.createdAt || new Date().toISOString() : new Date().toISOString(),
     };
     const next = editId ? products.map(p => p.id === editId ? base : p) : [base, ...products];
@@ -327,7 +344,10 @@
     const { error } = await db.from("precificador3d_custos").upsert({ id: "padrao", data: next });
     if (error) return toast("Não foi possível salvar os custos.");
     rates = next;
-    const recalculated = products.map(p => (p.grams && p.hours ? { ...p, price: priceFor(p.grams, p.hours, rates).price } : p));
+    const recalculated = products.map(p => {
+      const calc = p.grams && p.hours ? priceFor(p.grams, p.hours, rates) : null;
+      return calc ? { ...p, price: calc.price } : p;
+    });
     if (recalculated.length && !(await persistCatalog(recalculated))) return;
     toast("Custos salvos e preços atualizados.");
     updatePreview();

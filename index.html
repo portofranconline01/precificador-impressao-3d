@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"><span></span></div>
@@ -66,7 +66,7 @@
           <div class="eyebrow">MODELOS DISPONÍVEIS <span class="line"></span></div>
           <h2>Escolha o seu<br><em>modelo.</em></h2>
         </div>
-        <p>Cada peça mostra o valor calculado a partir do tempo de impressão e do material usado.</p>
+        <p>Escolha o modelo e peça o orçamento direto pelo WhatsApp. Quando houver valor calculado, ele aparece na peça.</p>
       </div>
       <div class="catalog-toolbar">
         <label class="searchbox"><span>⌕</span><input id="catalog-search" placeholder="Buscar um modelo" aria-label="Buscar um modelo"></label>
@@ -95,7 +95,13 @@
         <div class="eyebrow">DA IDEIA AO OBJETO</div>
         <h2>Forma, matéria<br>e <em>possibilidade.</em></h2>
       </div>
-      <p class="reveal-3d">A impressão 3D abre espaço para criar objetos com personalidade, testar novas formas e produzir em pequena escala.</p>
+      <div class="reveal-3d about-contact">
+        <p>A impressão 3D abre espaço para criar objetos com personalidade, testar novas formas e produzir em pequena escala.</p>
+        <div class="contact-strip">
+          <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98115-0506</a>
+          <a href="https://wa.me/5599982144355?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98214-4355</a>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -105,6 +111,7 @@
       <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
     </button>
     <span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span>
+    <span class="contact-strip"><a href="https://wa.me/5599981150506" target="_blank" rel="noopener">(99) 98115-0506</a><a href="https://wa.me/5599982144355" target="_blank" rel="noopener">(99) 98214-4355</a></span>
   </footer>
 
   <dialog id="admin-dialog">
@@ -140,9 +147,10 @@
               <label>Link da imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label>
             </div>
             <div class="admin-fields">
-              <label>Material usado (g)<input id="product-grams" type="number" min=".1" step=".1" required></label>
-              <label>Tempo de impressão (h)<input id="product-hours" type="number" min=".01" step=".01" required></label>
+              <label>Material usado (g) <small class="muted">opcional</small><input id="product-grams" type="number" min=".1" step=".1"></label>
+              <label>Tempo de impressão (h) <small class="muted">opcional</small><input id="product-hours" type="number" min=".01" step=".01"></label>
             </div>
+            <p class="muted">Sem gramas e horas, o modelo aparece só com o botão de orçamento no WhatsApp (ideal para modelos do Bambu Studio).</p>
             <div class="price-preview"><small>VALOR FINAL DA PEÇA</small><output id="product-price-preview">Defina os custos primeiro</output><span id="product-price-detail"></span></div>
             <button class="button button-red" id="product-submit" type="submit">Publicar modelo +</button>
           </form>
@@ -182,7 +190,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script type="module" src="hero3d.js?v=5"></script>
 </body>
 </html>

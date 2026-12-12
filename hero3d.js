@@ -48,13 +48,23 @@ if (!canvas || !stage) {
       profile.push(new THREE.Vector2(Math.max(r, 0.05), y));
     }
     const geometry = new THREE.LatheGeometry(profile, 128);
+    // Cada faixa de altura recebe uma cor de filamento, como em uma impressão multicolorida.
+    const filament = [0xff2d55, 0xff8a1f, 0xffd21f, 0xb6ff3b, 0x14e0ff, 0x8b5cff, 0xff3ec8].map(c => new THREE.Color(c));
+    const positions = geometry.attributes.position;
+    const colors = new Float32Array(positions.count * 3);
+    for (let i = 0; i < positions.count; i++) {
+      const band = Math.floor(((positions.getY(i) + 1.5) / 3) * 10);
+      const c = filament[((band % filament.length) + filament.length) % filament.length];
+      colors.set([c.r, c.g, c.b], i * 3);
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     const body = new THREE.Mesh(
       geometry,
-      new THREE.MeshPhysicalMaterial({ color: 0xf2efe9, roughness: 0.28, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.15 })
+      new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12, emissive: 0x14041a, emissiveIntensity: 0.25 })
     );
     const layers = new THREE.Mesh(
       geometry,
-      new THREE.MeshBasicMaterial({ color: 0xef3348, wireframe: true, transparent: true, opacity: 0.14 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.12 })
     );
     layers.scale.setScalar(1.004);
 
