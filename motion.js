@@ -2,6 +2,33 @@
 (() => {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Contador de abertura: conta de 000 a 100 e some quando a página carregou.
+  const loader = document.getElementById("loader");
+  if (loader) {
+    const count = document.getElementById("loader-count");
+    const bar = document.getElementById("loader-bar");
+    const finish = () => loader.classList.add("is-done");
+    if (reduce) {
+      finish();
+    } else {
+      const duration = 1600;
+      const t0 = performance.now();
+      let loaded = document.readyState === "complete";
+      window.addEventListener("load", () => { loaded = true; }, { once: true });
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / duration);
+        // Para em 99 até a página terminar de carregar, com limite de 3 segundos.
+        const value = Math.round((1 - Math.pow(1 - k, 3)) * (loaded || now - t0 > 3000 ? 100 : 99));
+        count.textContent = String(value).padStart(3, "0");
+        bar.style.width = value + "%";
+        if (value >= 100) setTimeout(finish, 250);
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+
   if (!window.gsap || !window.ScrollTrigger) {
     // Sem GSAP, o primeiro capítulo aparece e os cartões ficam visíveis.
     document.documentElement.classList.add("no-gsap");
