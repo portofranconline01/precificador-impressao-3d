@@ -41,9 +41,19 @@
     return { material, energy, machine, labor: r.labor, cost, price: Math.round(price * 100) / 100 };
   }
 
+  // O link da página original (Bambu Studio) nunca vai para a vitrine pública.
+  const withoutSource = ({ source, ...rest }) => rest;
+
+  async function loadSources() {
+    const { data, error } = await db.from("precificador3d_fontes").select("id,url");
+    if (error) return;
+    const map = Object.fromEntries((data || []).map(row => [row.id, row.url]));
+    products = products.map(p => ({ ...p, source: map[p.id] || "" }));
+  }
+
   async function persistCatalog(next) {
     if (!currentAdmin || !db) { toast("Entre na área administrativa para publicar modelos."); return false; }
-    const { error } = await db.from(dbConfig.table).upsert({ id: "catalogo", data: { items: next } });
+    const { error } = await db.from(dbConfig.table).upsert({ id: "catalogo", data: { items: next.map(withoutSource) } });
     if (error) { toast("Não foi possível salvar no catálogo. Confira seu acesso."); return false; }
     products = next;
     renderProducts();
@@ -94,7 +104,11 @@
       del.type = "button";
       del.textContent = "×";
       del.setAttribute("aria-label", `Excluir ${item.name}`);
-      del.addEventListener("click", async () => { if (await persistCatalog(products.filter(p => p.id !== item.id))) toast("Modelo removido da vitrine."); });
+      del.addEventListener("click", async () => {
+        if (!await persistCatalog(products.filter(p => p.id !== item.id))) return;
+        await db.from("precificador3d_fontes").delete().eq("id", item.id);
+        toast("Modelo removido da vitrine.");
+      });
       imageWrap.append(edit, del);
     }
     const info = document.createElement("div");
@@ -239,9 +253,10 @@
     if (error) throw error;
     const docs = Object.fromEntries((data || []).map(row => [row.id, row.data]));
     products = Array.isArray(docs.catalogo?.items)
-      ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000).slice(0, 2000)
+      ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && (p.price === null || (Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000))).slice(0, 2000).map(withoutSource)
       : [];
     if (docs.configuracoes && typeof docs.configuracoes.brand === "string") settings = docs.configuracoes;
+    if (currentAdmin) await loadSources();
     await loadRates();
     renderProducts();
     renderSettings();
@@ -334,6 +349,10 @@
     const next = editId ? products.map(p => p.id === editId ? base : p) : [base, ...products];
     if (next.length > 2000) return toast("O limite de 2000 modelos foi atingido.");
     if (await persistCatalog(next)) {
+      const sourceSave = source
+        ? await db.from("precificador3d_fontes").upsert({ id: base.id, url: source })
+        : await db.from("precificador3d_fontes").delete().eq("id", base.id);
+      if (sourceSave.error) toast("Modelo salvo, mas não foi possível guardar o link do Bambu Studio.");
       resetProductForm();
       toast(editId ? "Modelo atualizado na vitrine." : "Modelo publicado na vitrine.");
     }

@@ -32,10 +32,10 @@ if (!canvas || !stage) {
     const key = new THREE.DirectionalLight(0xffffff, 1.7);
     key.position.set(3, 4, 5);
     scene.add(key);
-    const red = new THREE.PointLight(0xff4d5e, 6, 16);
+    const red = new THREE.PointLight(0xff6b2c, 6, 16);
     red.position.set(-3, 0.8, 2.5);
     scene.add(red);
-    const cool = new THREE.PointLight(0x8ea2ff, 3, 16);
+    const cool = new THREE.PointLight(0x2dd4bf, 3, 16);
     cool.position.set(3, -1.5, -2);
     scene.add(cool);
 
@@ -49,7 +49,7 @@ if (!canvas || !stage) {
     }
     const geometry = new THREE.LatheGeometry(profile, 128);
     // Cada faixa de altura recebe uma cor de filamento, como em uma impressão multicolorida.
-    const filament = [0xff4d5e, 0xffb547, 0xffe27a, 0x3dd6c6, 0x8ea2ff, 0xff7eb6].map(c => new THREE.Color(c));
+    const filament = [0xff6b2c, 0xf1e7d6, 0xff8a4c, 0x2dd4bf, 0x7c8799, 0xf1e7d6].map(c => new THREE.Color(c));
     const positions = geometry.attributes.position;
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {
@@ -122,11 +122,13 @@ if (!canvas || !stage) {
       const t = (now - start) / 1000;
       group.rotation.y = t * 0.2 + progress * Math.PI * 2.4 + px * 0.6;
       group.rotation.x = Math.sin(t * 0.5) * 0.08 + py * 0.3 + progress * 0.4;
-      group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4;
+      // Em telas estreitas a peça sobe e diminui, para não cobrir o texto.
+      const narrow = stage.clientWidth <= 700;
+      group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4 + (narrow ? 1.95 : 0);
       // Em telas largas a peça fica à direita, deixando espaço para os capítulos.
       const side = stage.clientWidth > 700 ? 1.3 : 0;
       group.position.x += (side - group.position.x) * 0.08;
-      const zoom = 0.78 + 0.12 * Math.sin(progress * Math.PI);
+      const zoom = (narrow ? 0.5 : 0.78) + 0.12 * Math.sin(progress * Math.PI);
       group.scale.setScalar(zoom);
       camera.position.z = 9.4 - progress * 2.0;
       dust.rotation.y = t * 0.02;
