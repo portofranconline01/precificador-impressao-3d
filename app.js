@@ -75,6 +75,16 @@
     }
     if (currentAdmin) {
       const edit = document.createElement("button");
+      if (item.source) {
+        // Admin abre a página original do modelo (Bambu Studio / MakerWorld) em um clique.
+        const open = document.createElement("a");
+        open.className = "product-open";
+        open.href = item.source;
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.textContent = "Abrir no Bambu Studio ↗";
+        imageWrap.append(open);
+      }
       edit.className = "product-edit";
       edit.type = "button";
       edit.textContent = "Editar";
@@ -172,6 +182,7 @@
     $("#product-description").value = item.description || "";
     $("#product-category").value = item.category || "";
     $("#product-image").value = item.image || "";
+    $("#product-source").value = item.source || "";
     $("#product-grams").value = item.grams ?? "";
     $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
@@ -303,6 +314,9 @@
     const category = $("#product-category").value.trim();
     const rawImage = $("#product-image").value.trim();
     const image = safeUrl(rawImage);
+    const rawSource = $("#product-source").value.trim();
+    const source = safeUrl(rawSource);
+    if (rawSource && !source) return toast("O link da página original precisa ser HTTPS ou HTTP válido.");
     const gramsRaw = $("#product-grams").value;
     const hoursRaw = $("#product-hours").value;
     const grams = gramsRaw === "" ? null : Number(gramsRaw);
@@ -314,7 +328,7 @@
     if (hasCost && (!rates || !priceFor(grams, hours, rates))) return toast("Para calcular o valor, informe gramas e horas e defina os custos.");
     const calc = hasCost ? priceFor(grams, hours, rates) : null;
     const base = {
-      id: editId || crypto.randomUUID(), name, description, category, image, grams, hours, price: calc ? calc.price : null,
+      id: editId || crypto.randomUUID(), name, description, category, image, source, grams, hours, price: calc ? calc.price : null,
       createdAt: editId ? products.find(p => p.id === editId)?.createdAt || new Date().toISOString() : new Date().toISOString(),
     };
     const next = editId ? products.map(p => p.id === editId ? base : p) : [base, ...products];

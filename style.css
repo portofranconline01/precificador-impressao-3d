@@ -153,6 +153,8 @@ button { cursor: pointer; }
 .product-category { position: absolute; top: 14px; left: 14px; padding: 7px 10px; background: #05070dcc; border: 1px solid var(--line); font: 700 8px var(--body); letter-spacing: .14em; }
 .product-delete, .product-edit { position: absolute; top: 12px; border: 0; background: #05070dd9; color: #fff; padding: 7px 10px; font-size: 12px; }
 .product-delete { right: 12px; }
+.product-open { position: absolute; left: 14px; bottom: 14px; padding: 8px 11px; background: #040814e6; border: 1px solid var(--cyan); color: var(--cyan); font: 700 9px var(--body); letter-spacing: .08em; z-index: 2; }
+.product-open:hover { background: var(--cyan); color: #04121a; }
 .product-edit { right: 44px; }
 .product-info { padding: 18px 20px 20px; }
 .product-info h3 { font: 600 18px var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
