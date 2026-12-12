@@ -5,13 +5,16 @@
   const dbConfig = window.P3D_SUPABASE;
   const db = window.supabase && dbConfig ? window.supabase.createClient(dbConfig.url, dbConfig.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "forma3d-auth" } }) : null;
   const money = value => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number.isFinite(value) ? value : 0);
+  const numberPt = (value, digits = 1) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(Number.isFinite(value) ? value : 0);
   const safeUrl = value => { try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; } catch { return ""; } };
 
   let products = [];
   let view = [];
   let shown = 0;
+  let activeCategory = "";
   let currentAdmin = null;
   let editId = null;
+  let rates = null; // custos internos: visíveis somente para o administrador
   let settings = { brand: "Porto Franco Online", social: ["", ""] };
 
   function toast(message) {
@@ -24,8 +27,19 @@
     setTimeout(() => el.remove(), 3200);
   }
 
+  // Valor da peça: material + energia + máquina + mão de obra, com perdas, e depois a margem do administrador.
+  function priceFor(grams, hours, r) {
+    if (!r || !(grams > 0) || !(hours > 0)) return null;
+    const material = grams * r.spool / 1000;
+    const energy = r.watts / 1000 * hours * r.kwh;
+    const machine = hours * r.machine;
+    const cost = (material + energy + machine + r.labor) / (1 - r.waste / 100);
+    const price = cost * (1 + r.markup / 100);
+    return { material, energy, machine, labor: r.labor, cost, price: Math.round(price * 100) / 100 };
+  }
+
   async function persistCatalog(next) {
-    if (!currentAdmin || !db) { toast("Entre na área administrativa para publicar peças."); return false; }
+    if (!currentAdmin || !db) { toast("Entre na área administrativa para publicar modelos."); return false; }
     const { error } = await db.from(dbConfig.table).upsert({ id: "catalogo", data: { items: next } });
     if (error) { toast("Não foi possível salvar no catálogo. Confira seu acesso."); return false; }
     products = next;
@@ -33,7 +47,6 @@
     return true;
   }
 
-  // Cria um cartão de peça com a mesma informação de antes, sem HTML vindo do banco.
   function createCard(item) {
     const card = document.createElement("article");
     card.className = "product-card";
@@ -46,7 +59,7 @@
       img.src = image;
       img.alt = item.name;
       img.loading = "lazy";
-      img.onerror = () => { img.replaceWith(placeholder()); };
+      img.onerror = () => img.replaceWith(placeholder());
       imageWrap.append(img);
     } else {
       imageWrap.append(placeholder());
@@ -68,7 +81,7 @@
       del.type = "button";
       del.textContent = "×";
       del.setAttribute("aria-label", `Excluir ${item.name}`);
-      del.addEventListener("click", async () => { if (await persistCatalog(products.filter(p => p.id !== item.id))) toast("Peça removida da vitrine."); });
+      del.addEventListener("click", async () => { if (await persistCatalog(products.filter(p => p.id !== item.id))) toast("Modelo removido da vitrine."); });
       imageWrap.append(edit, del);
     }
     const info = document.createElement("div");
@@ -76,7 +89,7 @@
     const title = document.createElement("h3");
     title.textContent = item.name;
     const desc = document.createElement("p");
-    desc.textContent = item.description || "Peça produzida em impressão 3D.";
+    desc.textContent = item.description || "Modelo produzido em impressão 3D.";
     const meta = document.createElement("div");
     meta.className = "product-meta";
     const label = document.createElement("span");
@@ -84,40 +97,58 @@
     const price = document.createElement("strong");
     price.textContent = money(item.price);
     label.append(price);
-    const note = document.createElement("small");
-    note.textContent = "PEÇA 3D";
-    meta.append(label, note);
+    const process = document.createElement("span");
+    process.className = "product-process";
+    process.textContent = item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
+    meta.append(label, process);
     info.append(title, desc, meta);
     card.append(imageWrap, info);
     return card;
   }
 
-  // Rolagem infinita: a lista entra em blocos conforme a pessoa desce a página.
+  // Rolagem infinita: os modelos entram em blocos conforme a pessoa desce a página.
   function loadMore() {
     const grid = $("#product-grid");
     const next = view.slice(shown, shown + PAGE_SIZE);
     const fragment = document.createDocumentFragment();
-    next.forEach(item => fragment.append(createCard(item)));
+    const cards = next.map(item => { const card = createCard(item); fragment.append(card); return card; });
     grid.append(fragment);
     shown += next.length;
+    window.P3DMotion?.revealCards(cards);
     const status = $("#feed-status");
     if (!view.length) status.textContent = "";
-    else if (shown >= view.length) status.textContent = `${view.length} ${view.length === 1 ? "peça" : "peças"} · fim da coleção`;
-    else status.textContent = "Carregando mais peças…";
+    else if (shown >= view.length) status.textContent = `${view.length} ${view.length === 1 ? "modelo" : "modelos"} · fim da coleção`;
+    else status.textContent = "Carregando mais modelos…";
+  }
+
+  function renderChips() {
+    const wrap = $("#chips");
+    const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    wrap.replaceChildren();
+    ["", ...categories].forEach(cat => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (cat === activeCategory ? " is-active" : "");
+      b.textContent = cat || "Todos";
+      b.addEventListener("click", () => { activeCategory = cat; renderProducts(); });
+      wrap.append(b);
+    });
+    wrap.hidden = categories.length === 0;
   }
 
   function renderProducts() {
     const term = $("#catalog-search").value.trim().toLocaleLowerCase("pt-BR");
     const sort = $("#catalog-sort").value;
-    view = products.filter(p => `${p.name} ${p.description || ""} ${p.category || ""}`.toLocaleLowerCase("pt-BR").includes(term));
+    view = products.filter(p => (!activeCategory || p.category === activeCategory) && `${p.name} ${p.description || ""} ${p.category || ""}`.toLocaleLowerCase("pt-BR").includes(term));
     if (sort === "name") view.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     if (sort === "price") view.sort((a, b) => a.price - b.price);
     if (sort === "recent") view.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     $("#product-grid").replaceChildren();
     shown = 0;
+    renderChips();
     $("#empty-catalog").hidden = products.length > 0;
     if (products.length && !view.length) {
-      $("#feed-status").textContent = "Nenhuma peça encontrada com esse nome.";
+      $("#feed-status").textContent = "Nenhum modelo encontrado com esse filtro.";
       return;
     }
     loadMore();
@@ -125,20 +156,54 @@
 
   function fillProductForm(item) {
     editId = item.id;
+    $("#product-heading").textContent = "Editar modelo";
     $("#product-name").value = item.name || "";
     $("#product-description").value = item.description || "";
-    $("#product-price").value = item.price;
     $("#product-category").value = item.category || "";
     $("#product-image").value = item.image || "";
+    $("#product-grams").value = item.grams ?? "";
+    $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
     selectTab("vitrine");
+    updatePreview();
     $("#product-name").focus();
   }
 
   function resetProductForm() {
     editId = null;
     $("#product-form").reset();
-    $("#product-submit").textContent = "Publicar peça +";
+    $("#product-heading").textContent = "Adicionar modelo";
+    $("#product-submit").textContent = "Publicar modelo +";
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const out = $("#product-price-preview");
+    const detail = $("#product-price-detail");
+    if (!rates) { out.textContent = "Defina os custos primeiro"; detail.textContent = "Aba Custos e margem."; return; }
+    const r = priceFor(Number($("#product-grams").value), Number($("#product-hours").value), rates);
+    if (!r) { out.textContent = "—"; detail.textContent = "Informe o material e o tempo."; return; }
+    out.textContent = money(r.price);
+    detail.textContent = `Custo ${money(r.cost)} + margem de ${rates.markup}%`;
+  }
+
+  function fillRatesForm() {
+    const r = rates || { spool: 95, watts: 120, kwh: 0.95, machine: 1.5, labor: 0, waste: 8, markup: 35 };
+    $("#rate-spool").value = r.spool;
+    $("#rate-watts").value = r.watts;
+    $("#rate-kwh").value = r.kwh;
+    $("#rate-machine").value = r.machine;
+    $("#rate-labor").value = r.labor;
+    $("#rate-waste").value = r.waste;
+    $("#rate-markup").value = r.markup;
+    $("#rate-markup-value").textContent = `${r.markup}%`;
+  }
+
+  async function loadRates() {
+    if (!db || !currentAdmin) { rates = null; return; }
+    const { data, error } = await db.from("precificador3d_custos").select("data").eq("id", "padrao").maybeSingle();
+    rates = !error && data?.data && Number.isFinite(data.data.spool) ? data.data : null;
+    updatePreview();
   }
 
   async function loadData() {
@@ -149,9 +214,10 @@
     if (error) throw error;
     const docs = Object.fromEntries((data || []).map(row => [row.id, row.data]));
     products = Array.isArray(docs.catalogo?.items)
-      ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000).slice(0, 300)
+      ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000).slice(0, 2000)
       : [];
     if (docs.configuracoes && typeof docs.configuracoes.brand === "string") settings = docs.configuracoes;
+    await loadRates();
     renderProducts();
     renderSettings();
     applyAccess();
@@ -170,6 +236,7 @@
     $("#admin-editor").hidden = !admin;
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
+    if (admin) fillRatesForm();
     renderProducts();
   }
 
@@ -188,29 +255,6 @@
     document.querySelectorAll("[data-panel]").forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
   }
 
-  function num(id) {
-    const n = Number($("#" + id).value);
-    return Number.isFinite(n) ? n : 0;
-  }
-
-  function calculate(event) {
-    if (event) event.preventDefault();
-    const v = { grams: num("grams"), hours: num("hours"), spool: num("spool-price"), watts: num("watts"), energy: num("energy-rate"), machine: num("machine-rate"), labor: num("labor"), extras: num("extras"), waste: num("waste") / 100, fees: num("fees") / 100, margin: num("margin") / 100 };
-    if (v.grams <= 0 || v.hours <= 0 || v.waste >= 1 || v.fees + v.margin >= 0.95) {
-      toast("Confira os dados. Taxas e margem somadas devem ficar abaixo de 95%.");
-      return;
-    }
-    const material = v.grams * v.spool / 1000;
-    const energy = v.watts * v.hours / 1000 * v.energy;
-    const machine = v.hours * v.machine;
-    const direct = material + energy + machine + v.labor + v.extras;
-    const cost = direct / (1 - v.waste);
-    const price = cost / (1 - v.fees - v.margin);
-    [["material-cost", material], ["energy-cost", energy], ["machine-cost", machine], ["labor-cost", v.labor + v.extras], ["waste-cost", cost - direct], ["total-cost", cost], ["fee-cost", price * v.fees], ["profit-cost", price * v.margin]]
-      .forEach(([id, val]) => { $("#" + id).textContent = money(val); });
-    $("#price-output").textContent = money(price);
-  }
-
   // Inclinação 3D suave dos cartões acompanhando o ponteiro.
   function bindTilt() {
     const grid = $("#product-grid");
@@ -224,9 +268,6 @@
       card.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
       card.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
     });
-    grid.addEventListener("pointerleave", () => {
-      grid.querySelectorAll(".product-card").forEach(card => { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); });
-    }, true);
     grid.addEventListener("pointerout", event => {
       const card = event.target.closest?.(".product-card");
       if (card && !card.contains(event.relatedTarget)) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
@@ -243,28 +284,57 @@
   $("#product-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (!currentAdmin) return toast("Entre na área administrativa.");
+    if (!rates) return toast("Defina os custos e a margem antes de publicar.");
     const name = $("#product-name").value.trim();
     const description = $("#product-description").value.trim();
-    const price = Number($("#product-price").value);
     const category = $("#product-category").value.trim();
     const rawImage = $("#product-image").value.trim();
     const image = safeUrl(rawImage);
-    if (!name || !Number.isFinite(price) || price <= 0) return toast("Informe o nome e um valor válido.");
+    const grams = Number($("#product-grams").value);
+    const hours = Number($("#product-hours").value);
+    if (!name) return toast("Informe o nome do modelo.");
     if (rawImage && !image) return toast("A imagem precisa usar um endereço HTTPS ou HTTP válido.");
-    const base = { id: editId || crypto.randomUUID(), name, description, price, category, image, createdAt: editId ? products.find(p => p.id === editId)?.createdAt || new Date().toISOString() : new Date().toISOString() };
+    const calc = priceFor(grams, hours, rates);
+    if (!calc) return toast("Informe o material e o tempo de impressão.");
+    const base = {
+      id: editId || crypto.randomUUID(), name, description, category, image, grams, hours, price: calc.price,
+      createdAt: editId ? products.find(p => p.id === editId)?.createdAt || new Date().toISOString() : new Date().toISOString(),
+    };
     const next = editId ? products.map(p => p.id === editId ? base : p) : [base, ...products];
-    if (next.length > 300) return toast("O limite de 300 peças foi atingido.");
+    if (next.length > 2000) return toast("O limite de 2000 modelos foi atingido.");
     if (await persistCatalog(next)) {
       resetProductForm();
-      toast(editId ? "Peça atualizada na vitrine." : "Peça publicada na vitrine.");
+      toast(editId ? "Modelo atualizado na vitrine." : "Modelo publicado na vitrine.");
     }
+  });
+
+  $("#product-grams").addEventListener("input", updatePreview);
+  $("#product-hours").addEventListener("input", updatePreview);
+
+  $("#rates-form").addEventListener("submit", event => event.preventDefault());
+  $("#rate-markup").addEventListener("input", () => { $("#rate-markup-value").textContent = `${$("#rate-markup").value}%`; });
+
+  // Salva os custos e recalcula o preço de todos os modelos com a nova margem.
+  $("#save-rates").addEventListener("click", async () => {
+    if (!currentAdmin) return toast("Entre com uma conta administradora.");
+    const next = {
+      spool: Number($("#rate-spool").value), watts: Number($("#rate-watts").value), kwh: Number($("#rate-kwh").value),
+      machine: Number($("#rate-machine").value), labor: Number($("#rate-labor").value), waste: Number($("#rate-waste").value),
+      markup: Number($("#rate-markup").value),
+    };
+    const valid = Object.values(next).every(Number.isFinite) && next.spool >= 0 && next.watts >= 0 && next.kwh >= 0 && next.machine >= 0 && next.labor >= 0 && next.waste >= 0 && next.waste < 90 && next.markup >= 0 && next.markup <= 1000;
+    if (!valid) return toast("Confira os custos. A perda deve ficar abaixo de 90% e a margem entre 0% e 1000%.");
+    const { error } = await db.from("precificador3d_custos").upsert({ id: "padrao", data: next });
+    if (error) return toast("Não foi possível salvar os custos.");
+    rates = next;
+    const recalculated = products.map(p => (p.grams && p.hours ? { ...p, price: priceFor(p.grams, p.hours, rates).price } : p));
+    if (recalculated.length && !(await persistCatalog(recalculated))) return;
+    toast("Custos salvos e preços atualizados.");
+    updatePreview();
   });
 
   $("#catalog-search").addEventListener("input", renderProducts);
   $("#catalog-sort").addEventListener("change", renderProducts);
-  $("#calc-form").addEventListener("submit", calculate);
-  $("#calc-form").addEventListener("input", calculate);
-  $("#margin").addEventListener("input", () => { $("#margin-value").textContent = `${$("#margin").value}%`; calculate(); });
 
   const adminDialog = $("#admin-dialog");
   $("#open-admin").addEventListener("click", openAdmin);
@@ -285,7 +355,6 @@
       return toast("A conta não tem papel de administrador ou os dados não conferem.");
     }
     $("#admin-password").value = "";
-    applyAccess();
     await loadData();
     toast("Área administrativa conectada.");
   });
@@ -293,6 +362,7 @@
   $("#admin-signout").addEventListener("click", async () => {
     await db?.auth.signOut();
     currentAdmin = null;
+    rates = null;
     applyAccess();
     resetProductForm();
   });
@@ -306,7 +376,7 @@
     const { error } = await db.from(dbConfig.table).upsert({ id: "configuracoes", data: next });
     if (error) return toast("Não foi possível salvar as configurações.");
     settings = next;
-    toast("Configurações atualizadas.");
+    toast("Identidade atualizada.");
   });
 
   // Carrega o próximo bloco quando o sentinela entra na tela.
@@ -319,7 +389,6 @@
   $("#year").textContent = String(new Date().getFullYear());
   bindTilt();
   renderProducts();
-  calculate();
   applyAccess();
-  loadData().catch(() => toast("Não foi possível carregar o catálogo compartilhado."));
+  loadData().catch(() => toast("Não foi possível carregar a coleção compartilhada."));
 })();

@@ -96,15 +96,29 @@ if (!canvas || !stage) {
       py = event.clientY / window.innerHeight - 0.5;
     }, { passive: true });
 
+    // Progresso da rolagem (0 a 1), enviado pelo motion.js.
+    let progress = 0;
+    window.addEventListener("hero:progress", (event) => {
+      progress = event.detail.p;
+      // Com animação reduzida, ou fora da tela, desenha um quadro sob demanda.
+      if (reduceMotion || !visible) requestAnimationFrame(draw);
+    });
+
     const start = performance.now();
     let visible = true;
     let frameId = 0;
 
     function draw(now) {
       const t = (now - start) / 1000;
-      group.rotation.y = t * 0.35 + px * 0.7;
-      group.rotation.x = Math.sin(t * 0.5) * 0.08 + py * 0.3;
-      group.position.y = Math.sin(t * 0.9) * 0.06;
+      group.rotation.y = t * 0.2 + progress * Math.PI * 2.4 + px * 0.6;
+      group.rotation.x = Math.sin(t * 0.5) * 0.08 + py * 0.3 + progress * 0.4;
+      group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4;
+      // Em telas largas a peça fica à direita, deixando espaço para os capítulos.
+      const side = stage.clientWidth > 700 ? 2.0 : 0;
+      group.position.x += (side - group.position.x) * 0.08;
+      const zoom = 0.78 + 0.12 * Math.sin(progress * Math.PI);
+      group.scale.setScalar(zoom);
+      camera.position.z = 9.4 - progress * 2.0;
       dust.rotation.y = t * 0.02;
       renderer.render(scene, camera);
       if (visible && !reduceMotion) frameId = requestAnimationFrame(draw);

@@ -1,0 +1,67 @@
+// Movimento de rolagem com GSAP + ScrollTrigger: capítulos, reveal 3D e parallax.
+(() => {
+  "use strict";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!window.gsap || !window.ScrollTrigger) {
+    document.documentElement.classList.add("no-gsap");
+    window.P3DMotion = { revealCards() {} };
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Progresso da cena 3D acompanha a rolagem da seção fixa.
+  ScrollTrigger.create({
+    trigger: "#stage",
+    start: "top top",
+    end: "bottom bottom",
+    scrub: 0.6,
+    onUpdate: self => window.dispatchEvent(new CustomEvent("hero:progress", { detail: { p: self.progress } })),
+  });
+
+  // Capítulos: cada texto entra, fica e sai conforme o rolar.
+  const chapters = gsap.utils.toArray(".chapter");
+  if (!reduce && chapters.length) {
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: "#stage", start: "top top", end: "bottom bottom", scrub: 1 },
+    });
+    chapters.forEach((chapter, i) => {
+      if (i === 0) {
+        // O primeiro capítulo já aparece ao abrir a página.
+        gsap.set(chapter, { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" });
+      } else {
+        tl.fromTo(chapter,
+          { opacity: 0, y: 70, rotateX: 28, filter: "blur(10px)" },
+          { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1, ease: "power3.out" });
+      }
+      if (i < chapters.length - 1) {
+        tl.to(chapter, { opacity: 0, y: -70, rotateX: -22, filter: "blur(10px)", duration: 1, ease: "power2.in" }, "+=0.4");
+      }
+    });
+  } else {
+    chapters.forEach(c => gsap.set(c, { opacity: 1 }));
+  }
+
+  // Textos e blocos entram em 3D a cada seção.
+  function revealCards(elements) {
+    if (reduce || !elements.length) return;
+    gsap.fromTo(elements,
+      { opacity: 0, y: 60, rotateX: 18, transformPerspective: 1000 },
+      { opacity: 1, y: 0, rotateX: 0, duration: 1, ease: "expo.out", stagger: 0.08, clearProps: "transform" });
+  }
+  if (!reduce) {
+    gsap.utils.toArray(".reveal-3d").forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 80, rotateX: 18, transformPerspective: 1000 },
+        { opacity: 1, y: 0, rotateX: 0, duration: 1.1, ease: "expo.out", clearProps: "transform",
+          scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+    // Parallax das camadas de fundo da seção "Sobre".
+    gsap.to(".about-orbit", { yPercent: -35, ease: "none", scrollTrigger: { trigger: ".about", start: "top bottom", end: "bottom top", scrub: true } });
+    // Faixa de palavras em movimento contínuo.
+    gsap.to(".marquee-track", { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
+    // Fundo em grade desce conforme a página rola: sensação de profundidade.
+    gsap.to(".bg-grid span", { y: -120, ease: "none", scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: true } });
+  }
+
+  window.P3DMotion = { revealCards };
+})();
