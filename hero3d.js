@@ -74,7 +74,7 @@ if (!canvas || !stage) {
 
     const base = new THREE.Mesh(
       new THREE.TorusGeometry(2.2, 0.008, 8, 160),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 })
     );
     base.rotation.x = Math.PI / 2;
     base.position.y = -1.6;
@@ -126,7 +126,7 @@ if (!canvas || !stage) {
       const narrow = stage.clientWidth <= 700;
       group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4 + (narrow ? 1.95 : 0);
       // Em telas largas a peça fica à direita, deixando espaço para os capítulos.
-      const side = stage.clientWidth > 700 ? 1.3 : 0;
+      const side = stage.clientWidth > 700 ? 2.3 : 0;
       group.position.x += (side - group.position.x) * 0.08;
       const zoom = (narrow ? 0.5 : 0.78) + 0.12 * Math.sin(progress * Math.PI);
       group.scale.setScalar(zoom);

@@ -39,7 +39,7 @@ button { cursor: pointer; }
 .brand-symbol span { color: #0b0d10; }
 .brand-name { font: 600 12px var(--display); letter-spacing: .08em; }
 .brand-name small { display: block; margin-top: 2px; font: 500 9px var(--body); letter-spacing: .14em; color: var(--muted); }
-.topbar nav { display: flex; gap: 28px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.topbar nav { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .topbar nav a { transition: color .2s; }
 .topbar nav a:hover { color: var(--ink); }
 
@@ -77,10 +77,12 @@ button { cursor: pointer; }
 .chapter { grid-area: 1 / 1; opacity: 0; transform-origin: 50% 100%; }
 /* Sem GSAP, o primeiro capítulo fica visível e os demais ficam ocultos. */
 .no-gsap .chapter:first-child { opacity: 1; }
-.chapter h1, .chapter h2 { font: 600 clamp(42px, 5vw, 72px)/1.02 var(--display); letter-spacing: -.035em; margin: 18px 0 18px; }
+.chapter h1, .chapter h2 { font: 600 clamp(46px, 6vw, 88px)/1.02 var(--display); letter-spacing: -.035em; margin: 18px 0 18px; }
 .chapter em { font-style: normal; color: var(--accent); }
-.chapter p { max-width: 430px; color: var(--muted); font-size: 16px; line-height: 1.7; margin: 0 0 28px; }
+.chapter p { max-width: 380px; color: var(--muted); font-size: 16px; line-height: 1.7; margin: 0 0 28px; }
 .chapter .button { pointer-events: auto; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; pointer-events: auto; }
+.nav-cta { padding: 10px 16px; font-size: 13px; margin-left: 8px; }
 
 .scroll-cue { position: absolute; z-index: 2; left: 7vw; bottom: 32px; display: flex; align-items: center; gap: 12px; font: 600 10px var(--body); letter-spacing: .18em; color: var(--muted); }
 .scroll-cue span { width: 1px; height: 40px; background: linear-gradient(var(--accent), transparent); }
@@ -210,7 +212,8 @@ dialog::backdrop { background: #05070acc; backdrop-filter: blur(6px); }
   .topbar { height: 64px; padding: 0 5vw; }
   .brand-symbol { width: 32px; height: 32px; }
   .brand-name { font-size: 11px; }
-  .topbar nav { display: none; }
+  .topbar nav a:not(.nav-cta) { display: none; }
+  .nav-cta { margin-left: 0; }
   .stage { height: 320vh; }
   .stage-sticky { min-height: 600px; height: calc(100vh - 64px); }
   .chapters { left: 6vw; right: 6vw; width: auto; }
