@@ -3,6 +3,7 @@
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!window.gsap || !window.ScrollTrigger) {
+    // Sem GSAP, o primeiro capítulo aparece e os cartões ficam visíveis.
     document.documentElement.classList.add("no-gsap");
     window.P3DMotion = { revealCards() {} };
     return;
@@ -38,7 +39,8 @@
       }
     });
   } else {
-    chapters.forEach(c => gsap.set(c, { opacity: 1 }));
+    // Sem animação: mostra só o primeiro capítulo, para os textos não se sobreporem.
+    chapters.forEach((c, i) => gsap.set(c, { opacity: i === 0 ? 1 : 0 }));
   }
 
   // Textos e blocos entram em 3D a cada seção.

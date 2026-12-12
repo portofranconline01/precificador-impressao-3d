@@ -32,10 +32,10 @@ if (!canvas || !stage) {
     const key = new THREE.DirectionalLight(0xffffff, 1.7);
     key.position.set(3, 4, 5);
     scene.add(key);
-    const red = new THREE.PointLight(0xef3348, 7, 16);
+    const red = new THREE.PointLight(0xff4d5e, 6, 16);
     red.position.set(-3, 0.8, 2.5);
     scene.add(red);
-    const cool = new THREE.PointLight(0x7fa6ff, 3, 16);
+    const cool = new THREE.PointLight(0x8ea2ff, 3, 16);
     cool.position.set(3, -1.5, -2);
     scene.add(cool);
 
@@ -49,7 +49,7 @@ if (!canvas || !stage) {
     }
     const geometry = new THREE.LatheGeometry(profile, 128);
     // Cada faixa de altura recebe uma cor de filamento, como em uma impressão multicolorida.
-    const filament = [0xff2d55, 0xff8a1f, 0xffd21f, 0xb6ff3b, 0x14e0ff, 0x8b5cff, 0xff3ec8].map(c => new THREE.Color(c));
+    const filament = [0xff4d5e, 0xffb547, 0xffe27a, 0x3dd6c6, 0x8ea2ff, 0xff7eb6].map(c => new THREE.Color(c));
     const positions = geometry.attributes.position;
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {
@@ -124,7 +124,7 @@ if (!canvas || !stage) {
       group.rotation.x = Math.sin(t * 0.5) * 0.08 + py * 0.3 + progress * 0.4;
       group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4;
       // Em telas largas a peça fica à direita, deixando espaço para os capítulos.
-      const side = stage.clientWidth > 700 ? 2.0 : 0;
+      const side = stage.clientWidth > 700 ? 1.3 : 0;
       group.position.x += (side - group.position.x) * 0.08;
       const zoom = 0.78 + 0.12 * Math.sin(progress * Math.PI);
       group.scale.setScalar(zoom);
