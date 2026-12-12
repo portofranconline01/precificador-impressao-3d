@@ -180,6 +180,9 @@ dialog::backdrop { background: #05070acc; backdrop-filter: blur(6px); }
 .admin-card #product-form .button, .admin-card #rates-form .button { margin-top: 8px; }
 .admin-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.import-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.import-box summary { cursor: pointer; font: 600 15px var(--display); margin-bottom: 12px; }
+.import-box textarea { width: 100%; padding: 12px; margin: 6px 0 12px; border: 1px solid var(--line-strong); background: var(--bg); border-radius: 8px; color: var(--ink); font: 13px/1.6 var(--body); resize: vertical; }
 .admin-foot { display: block; margin-top: 22px; color: var(--muted); font-size: 11px; }
 #admin-auth-status { color: var(--muted); font-size: 14px; }
 .muted { color: var(--muted); font-size: 13px; }

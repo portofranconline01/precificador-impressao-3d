@@ -156,6 +156,12 @@
             <div class="price-preview"><small>VALOR FINAL DA PEÇA</small><output id="product-price-preview">Defina os custos primeiro</output><span id="product-price-detail"></span></div>
             <button class="button button-red" id="product-submit" type="submit">Publicar modelo +</button>
           </form>
+          <details class="import-box">
+            <summary>Cadastrar uma lista de modelos</summary>
+            <p class="muted">Uma linha por modelo, no formato: <b>Nome | link da imagem | link da página original | categoria</b>. Os três últimos campos são opcionais.</p>
+            <textarea id="import-list" rows="7" placeholder="Jesus sentado | https://exemplo.com/foto.jpg | https://makerworld.com/... | religioso"></textarea>
+            <button type="button" class="button button-outline" id="import-run">Cadastrar lista</button>
+          </details>
         </div>
 
         <div class="tab-panel" data-panel="custos" hidden>
@@ -192,7 +198,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=6"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script type="module" src="hero3d.js?v=9"></script>
 </body>
 </html>

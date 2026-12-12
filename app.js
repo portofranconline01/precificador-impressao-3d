@@ -358,6 +358,35 @@
     }
   });
 
+  // Cadastro em lista: uma linha por modelo (nome | imagem | página original | categoria).
+  $("#import-run").addEventListener("click", async () => {
+    if (!currentAdmin) return toast("Entre na área administrativa.");
+    const lines = $("#import-list").value.split("\n").map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return toast("Cole pelo menos uma linha.");
+    const added = [];
+    const ignored = [];
+    lines.forEach((line, i) => {
+      const [name = "", image = "", source = "", category = ""] = line.split("|").map(s => s.trim());
+      const img = image ? safeUrl(image) : "";
+      const src = source ? safeUrl(source) : "";
+      if (!name || (image && !img) || (source && !src)) { ignored.push(i + 1); return; }
+      added.push({
+        id: crypto.randomUUID(), name: name.slice(0, 100), description: "", category: category.slice(0, 50),
+        image: img, source: src, grams: null, hours: null, price: null, createdAt: new Date().toISOString(),
+      });
+    });
+    if (!added.length) return toast("Nenhuma linha válida. Confira o formato Nome | imagem | página | categoria.");
+    if (products.length + added.length > 2000) return toast("O limite de 2000 modelos seria ultrapassado.");
+    if (!await persistCatalog([...added, ...products])) return;
+    const sources = added.filter(p => p.source).map(p => ({ id: p.id, url: p.source }));
+    if (sources.length && (await db.from("precificador3d_fontes").upsert(sources)).error) {
+      toast("Modelos cadastrados, mas não foi possível guardar os links de origem.");
+    }
+    $("#import-list").value = "";
+    const note = ignored.length ? ` Linhas ignoradas: ${ignored.join(", ")}.` : "";
+    toast(`${added.length} ${added.length === 1 ? "modelo cadastrado" : "modelos cadastrados"}.${note}`);
+  });
+
   $("#product-source").addEventListener("input", updateSourceLink);
   $("#product-grams").addEventListener("input", updatePreview);
   $("#product-hours").addEventListener("input", updatePreview);
