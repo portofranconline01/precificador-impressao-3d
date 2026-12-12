@@ -237,7 +237,8 @@ if (!canvas || !stage) {
       const visibleTop = seal ? seal.offsetTop / h : 0.75;
       // A peça em destaque fica apoiada sobre o selo.
       const worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-      featureSize = Math.min(narrow ? 1.1 : 2.5, worldHeight * 0.36, worldHeight * camera.aspect * 0.5);
+      const sealWorld = seal ? (seal.offsetWidth / w) * worldHeight * camera.aspect : 4;
+      featureSize = Math.min(narrow ? 1.1 : 2.5, worldHeight * 0.36, worldHeight * camera.aspect * 0.5, sealWorld * 0.5);
       featurePoint = toWorld(cx, visibleTop - (featureSize / worldHeight) * 0.28, 0);
       smallSize = featureSize * (narrow ? 0.45 : 0.34);
       slotPoints = (narrow ? SLOTS_NARROW : SLOTS_WIDE).map(([x, y]) => toWorld(x, y, -1.2));
