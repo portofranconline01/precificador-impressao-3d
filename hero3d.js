@@ -32,10 +32,10 @@ if (!canvas || !stage) {
     const key = new THREE.DirectionalLight(0xffffff, 1.7);
     key.position.set(3, 4, 5);
     scene.add(key);
-    const red = new THREE.PointLight(0xff6b2c, 6, 16);
+    const red = new THREE.PointLight(0xffd23f, 5, 16);
     red.position.set(-3, 0.8, 2.5);
     scene.add(red);
-    const cool = new THREE.PointLight(0x2dd4bf, 3, 16);
+    const cool = new THREE.PointLight(0x4cc9f0, 3, 16);
     cool.position.set(3, -1.5, -2);
     scene.add(cool);
 
@@ -49,7 +49,7 @@ if (!canvas || !stage) {
     }
     const geometry = new THREE.LatheGeometry(profile, 128);
     // Cada faixa de altura recebe uma cor de filamento, como em uma impressão multicolorida.
-    const filament = [0xff6b2c, 0xf1e7d6, 0xff8a4c, 0x2dd4bf, 0x7c8799, 0xf1e7d6].map(c => new THREE.Color(c));
+    const filament = [0xff6b2c, 0xffd23f, 0xff7eb6, 0x4cc9f0, 0x06d6a0, 0x8b5cf6].map(c => new THREE.Color(c));
     const positions = geometry.attributes.position;
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {
@@ -60,11 +60,11 @@ if (!canvas || !stage) {
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     const body = new THREE.Mesh(
       geometry,
-      new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12, emissive: 0x14041a, emissiveIntensity: 0.25 })
+      new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.02, clearcoat: 1, clearcoatRoughness: 0.2, emissive: 0x000000, emissiveIntensity: 0 })
     );
     const layers = new THREE.Mesh(
       geometry,
-      new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.12 })
+      new THREE.MeshBasicMaterial({ color: 0x2b2d42, wireframe: true, transparent: true, opacity: 0.08 })
     );
     layers.scale.setScalar(1.004);
 
@@ -74,7 +74,7 @@ if (!canvas || !stage) {
 
     const base = new THREE.Mesh(
       new THREE.TorusGeometry(2.2, 0.008, 8, 160),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 })
+      new THREE.MeshBasicMaterial({ color: 0x2b2d42, transparent: true, opacity: 0.18 })
     );
     base.rotation.x = Math.PI / 2;
     base.position.y = -1.6;
@@ -85,7 +85,7 @@ if (!canvas || !stage) {
     for (let i = 0; i < dustCount * 3; i++) dustPos[i] = (Math.random() - 0.5) * 9;
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.02, transparent: true, opacity: 0.5 }));
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xff7eb6, size: 0.05, transparent: true, opacity: 0.6 }));
     scene.add(dust);
 
     const resize = () => {
