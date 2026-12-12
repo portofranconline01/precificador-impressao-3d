@@ -85,16 +85,6 @@
     }
     if (currentAdmin) {
       const edit = document.createElement("button");
-      if (item.source) {
-        // Admin abre a página original do modelo (Bambu Studio / MakerWorld) em um clique.
-        const open = document.createElement("a");
-        open.className = "product-open";
-        open.href = item.source;
-        open.target = "_blank";
-        open.rel = "noopener";
-        open.textContent = "Abrir no Bambu Studio ↗";
-        imageWrap.append(open);
-      }
       edit.className = "product-edit";
       edit.type = "button";
       edit.textContent = "Editar";
@@ -197,6 +187,7 @@
     $("#product-category").value = item.category || "";
     $("#product-image").value = item.image || "";
     $("#product-source").value = item.source || "";
+    updateSourceLink();
     $("#product-grams").value = item.grams ?? "";
     $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
@@ -205,9 +196,18 @@
     $("#product-name").focus();
   }
 
+  // Link de abertura da página original, visível só dentro da área administrativa.
+  function updateSourceLink() {
+    const url = safeUrl($("#product-source").value.trim());
+    const link = $("#product-source-open");
+    link.hidden = !url;
+    link.href = url || "#";
+  }
+
   function resetProductForm() {
     editId = null;
     $("#product-form").reset();
+    updateSourceLink();
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
     updatePreview();
@@ -358,6 +358,7 @@
     }
   });
 
+  $("#product-source").addEventListener("input", updateSourceLink);
   $("#product-grams").addEventListener("input", updatePreview);
   $("#product-hours").addEventListener("input", updatePreview);
 

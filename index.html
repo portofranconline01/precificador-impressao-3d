@@ -146,7 +146,8 @@
               <label>Categoria<input id="product-category" maxlength="50" placeholder="Ex.: decorativo, festas"></label>
               <label>Link da imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label>
             </div>
-            <label>Página original do modelo (Bambu Studio / MakerWorld)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
+            <label>Página original do modelo (uso interno)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
+            <a id="product-source-open" class="product-source" href="#" target="_blank" rel="noopener" hidden>Abrir página do modelo ↗</a>
             <div class="admin-fields">
               <label>Material usado (g) <small class="muted">opcional</small><input id="product-grams" type="number" min=".1" step=".1"></label>
               <label>Tempo de impressão (h) <small class="muted">opcional</small><input id="product-hours" type="number" min=".01" step=".01"></label>
@@ -191,7 +192,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=6"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
   <script type="module" src="hero3d.js?v=9"></script>
 </body>
 </html>
