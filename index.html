@@ -1,11 +1,185 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071326"><meta name="description" content="Peças de impressão 3D da Porto Franco Online. Conheça o catálogo e consulte valores."><title>Porto Franco Online — peças em 3D</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=3"></head>
-<body><header class="topbar"><a class="brand" href="#inicio"><span class="brand-symbol">PF<span>·</span></span><span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span></a><nav><a href="#colecao">Coleção</a><a href="#sobre">Sobre as peças</a></nav><button class="icon-button admin-open" id="open-admin" aria-label="Área administrativa" title="Área administrativa">⌘</button></header>
-<main id="inicio"><section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> DESIGN QUE GANHA FORMA</div><p class="hero-kicker">PORTO FRANCO ONLINE APRESENTA</p><h1>Ideias em outra<br><em>dimensão.</em></h1><p class="hero-description">Peças autorais, detalhes precisos e formas criadas para sair da tela e chegar até você.</p><div class="hero-actions"><a class="button button-red" href="#colecao">Explorar coleção <span>↘</span></a><span class="hero-note">IMPRESSÃO 3D · PEÇAS SELECIONADAS</span></div><div class="hero-index"><span>01</span><i></i><span>OBJETOS COM PRESENÇA</span></div></div><div class="hero-stage" aria-label="Composição abstrata tridimensional" role="img"><div class="stage-glow"></div><div class="stage-grid"></div><div class="stage-ring ring-a"></div><div class="stage-ring ring-b"></div><div class="stage-ring ring-c"></div><div class="stage-object"><div class="object-top"></div><div class="object-side"></div><div class="object-front"><span></span><span></span><span></span><span></span></div></div><div class="stage-chip chip-top"><span>FORMA</span><b>01 / 3D</b></div><div class="stage-chip chip-bottom"><i></i> FABRICADO EM CAMADAS</div><div class="stage-coordinate">06°26' S<br>47°04' W</div><div class="stage-word">FORM / FUNCTION</div></div></section>
-<div class="marquee"><span>DESIGN TANGÍVEL</span><i>✳</i><span>IMPRESSÃO 3D</span><i>✳</i><span>FEITO EM PORTO FRANCO</span><i>✳</i><span>DESIGN TANGÍVEL</span></div>
-<section class="collection section" id="colecao"><div class="section-heading"><div><div class="eyebrow">OBJETOS DISPONÍVEIS <span class="line"></span></div><h2>Uma coleção<br>em <em>construção.</em></h2></div><p>Peças selecionadas, produzidas em impressão 3D. Consulte os detalhes e valores de cada item.</p></div><div class="catalog-toolbar"><label class="searchbox"><span>⌕</span><input id="catalog-search" placeholder="Buscar uma peça" aria-label="Buscar uma peça"></label><select id="catalog-sort" aria-label="Ordenar peças"><option value="recent">Novidades</option><option value="name">Nome A–Z</option><option value="price">Menor preço</option></select></div><div class="product-grid" id="product-grid"></div><div class="empty-state" id="empty-catalog"><div class="empty-symbol">PF<span>·</span></div><div class="eyebrow">PRIMEIRA EDIÇÃO</div><h3>Novas formas estão a caminho.</h3><p>As peças disponíveis e seus valores aparecerão aqui.</p></div></section>
-<section class="about" id="sobre"><div class="about-number">PF / 3D</div><div><div class="eyebrow">DA IDEIA AO OBJETO</div><h2>Forma, matéria<br>e <em>possibilidade.</em></h2></div><p>A impressão 3D abre espaço para criar objetos com personalidade, testar novas formas e produzir em pequena escala. Esta vitrine reúne as peças disponíveis da Porto Franco Online.</p><div class="about-orbit"></div></section></main>
-<footer><a class="brand" href="#inicio"><span class="brand-symbol">PF<span>·</span></span><span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span></a><span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span><button class="icon-button calc-open" id="open-calculator" aria-label="Abrir calculadora de impressão 3D" title="Calculadora de custos">⌗</button></footer>
-<dialog id="calculator-dialog" class="calculator-dialog"><button class="dialog-close" id="close-calculator" aria-label="Fechar calculadora">×</button><section class="calculator-card"><div class="eyebrow">FERRAMENTA INTERNA · PORTO FRANCO ONLINE</div><h2>Calculadora de <em>impressão.</em></h2><p>Estime o custo e o preço sugerido de uma peça com base nos dados da impressão.</p><form id="calc-form"><div class="field-grid"><label>Nome da peça<input id="piece-name" placeholder="Ex.: suporte de mesa" maxlength="80"></label><label>Material<select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option><option>Outro</option></select></label><label>Material utilizado (g)<input id="grams" type="number" min=".1" step=".1" value="35" required></label><label>Tempo de impressão (h)<input id="hours" type="number" min=".01" step=".01" value="2.5" required></label><label>Preço do filamento (R$/kg)<input id="spool-price" type="number" min="0" step=".01" value="95" required></label><label>Potência (W)<input id="watts" type="number" min="0" value="120"></label><label>Energia (R$/kWh)<input id="energy-rate" type="number" min="0" step=".01" value=".95"></label><label>Máquina (R$/h)<input id="machine-rate" type="number" min="0" step=".01" value="1.5"></label><label>Mão de obra (R$)<input id="labor" type="number" min="0" step=".01" value="5"></label><label>Extras (R$)<input id="extras" type="number" min="0" step=".01" value="2"></label><label>Perdas (%)<input id="waste" type="number" min="0" max="99" step=".1" value="8"></label><label>Taxas (%)<input id="fees" type="number" min="0" max="90" step=".1" value="8"></label></div><label class="margin-label">Margem desejada <span><input id="margin" type="range" min="0" max="80" value="35"><b id="margin-value">35%</b></span></label><button class="button button-red calc-submit">Calcular estimativa ↗</button></form><div class="calc-result"><small>PREÇO SUGERIDO</small><output id="price-output">R$ 0,00</output><div class="calc-breakdown"><span>Material <b id="material-cost">R$ 0,00</b></span><span>Energia <b id="energy-cost">R$ 0,00</b></span><span>Máquina <b id="machine-cost">R$ 0,00</b></span><span>Trabalho e extras <b id="labor-cost">R$ 0,00</b></span><span>Perdas <b id="waste-cost">R$ 0,00</b></span><span>Custo total <b id="total-cost">R$ 0,00</b></span><span>Taxas <b id="fee-cost">R$ 0,00</b></span><span>Lucro estimado <b id="profit-cost">R$ 0,00</b></span></div></div><p class="calc-foot">Estimativa para apoio interno. Confira os custos, tarifas e taxas aplicáveis ao seu caso.</p></section></dialog>
-<dialog id="admin-dialog"><div class="admin-card" id="admin-form"><button type="button" class="dialog-close" aria-label="Fechar">×</button><div class="eyebrow">GESTÃO DA VITRINE</div><h2>Área do <em>administrador.</em></h2><section id="admin-login"><p id="admin-auth-status">Entre com uma conta Supabase que tenha papel de administrador.</p><div id="admin-login-fields"><label>E-mail<input id="admin-email" type="email" autocomplete="username" required></label><label>Senha<input id="admin-password" type="password" autocomplete="current-password" required></label><button type="button" id="admin-signin" class="button button-red">Entrar ↗</button></div><button type="button" id="admin-signout" class="button button-outline" hidden>Sair</button></section><div id="admin-editor" hidden><div class="admin-divider"></div><h3>Adicionar peça à coleção</h3><form id="product-form"><label>Nome da peça<input id="product-name" maxlength="100" required placeholder="Nome do produto"></label><label>Descrição<input id="product-description" maxlength="240" placeholder="Material, uso ou detalhe"></label><div class="admin-fields"><label>Valor (R$)<input id="product-price" type="number" min=".01" step=".01" required placeholder="0,00"></label><label>Categoria<input id="product-category" maxlength="50" placeholder="Ex.: decoração"></label></div><label>Link da imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label><button class="button button-red" id="product-submit">Publicar peça +</button></form><div class="admin-divider"></div><h3>Identidade e redes</h3><label>Nome provisório da vitrine<input id="brand-name" maxlength="60" value="Porto Franco Online"></label><label>Instagram<input id="social-one" type="url" placeholder="Link oficial (opcional)"></label><label>Outra rede<input id="social-two" type="url" placeholder="Link oficial (opcional)"></label><button type="button" class="button button-outline" id="save-settings">Salvar identidade</button></div><small class="admin-foot">Somente contas com papel de administrador podem publicar alterações.</small></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="config.js?v=2"></script><script src="links.js?v=3"></script><script src="app.js?v=3"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#05070d">
+  <meta name="description" content="Peças de impressão 3D da Porto Franco Online. Conheça o catálogo e consulte valores.">
+  <title>Porto Franco Online — peças em 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"><span></span></div>
+
+  <header class="topbar">
+    <button class="brand brand-button" id="open-admin" type="button" aria-label="Área administrativa da Porto Franco Online" title="Área administrativa">
+      <span class="brand-symbol">PF<span>·</span></span>
+      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
+    </button>
+    <nav>
+      <a href="#colecao">Coleção</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> DESIGN QUE GANHA FORMA</div>
+        <p class="hero-kicker">PORTO FRANCO ONLINE APRESENTA</p>
+        <h1>Ideias em outra<br><em>dimensão.</em></h1>
+        <p class="hero-description">Peças autorais, detalhes precisos e formas criadas para sair da tela e chegar até você.</p>
+        <div class="hero-actions">
+          <a class="button button-red" href="#colecao">Explorar coleção <span>↘</span></a>
+          <span class="hero-note">IMPRESSÃO 3D · PEÇAS SELECIONADAS</span>
+        </div>
+      </div>
+      <div class="hero-stage" role="img" aria-label="Peça tridimensional girando">
+        <canvas id="hero-3d" aria-hidden="true"></canvas>
+        <div class="hero-fallback" aria-hidden="true"></div>
+        <div class="stage-chip chip-top"><span>FORMA</span><b>01 / 3D</b></div>
+        <div class="stage-chip chip-bottom"><i></i> FABRICADO EM CAMADAS</div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <span>DESIGN TANGÍVEL</span><i>✳</i><span>IMPRESSÃO 3D</span><i>✳</i><span>FEITO EM PORTO FRANCO</span><i>✳</i><span>DESIGN TANGÍVEL</span>
+    </div>
+
+    <section class="collection section" id="colecao">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">OBJETOS DISPONÍVEIS <span class="line"></span></div>
+          <h2>Uma coleção<br>em <em>construção.</em></h2>
+        </div>
+        <p>Peças selecionadas, produzidas em impressão 3D. Consulte os detalhes e valores de cada item.</p>
+      </div>
+      <div class="catalog-toolbar">
+        <label class="searchbox"><span>⌕</span><input id="catalog-search" placeholder="Buscar uma peça" aria-label="Buscar uma peça"></label>
+        <select id="catalog-sort" aria-label="Ordenar peças">
+          <option value="recent">Novidades</option>
+          <option value="name">Nome A–Z</option>
+          <option value="price">Menor preço</option>
+        </select>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+      <div class="feed-status" id="feed-status" aria-live="polite"></div>
+      <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
+      <div class="empty-state" id="empty-catalog">
+        <div class="empty-symbol">PF<span>·</span></div>
+        <div class="eyebrow">PRIMEIRA EDIÇÃO</div>
+        <h3>Novas formas estão a caminho.</h3>
+        <p>As peças disponíveis e seus valores aparecerão aqui.</p>
+      </div>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="about-number">PF / 3D</div>
+      <div>
+        <div class="eyebrow">DA IDEIA AO OBJETO</div>
+        <h2>Forma, matéria<br>e <em>possibilidade.</em></h2>
+      </div>
+      <p>A impressão 3D abre espaço para criar objetos com personalidade, testar novas formas e produzir em pequena escala. Esta vitrine reúne as peças disponíveis da Porto Franco Online.</p>
+    </section>
+  </main>
+
+  <footer>
+    <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
+      <span class="brand-symbol">PF<span>·</span></span>
+      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
+    </button>
+    <span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span>
+  </footer>
+
+  <dialog id="admin-dialog">
+    <div class="admin-card" id="admin-form">
+      <button type="button" class="dialog-close" aria-label="Fechar">×</button>
+      <div class="eyebrow">ÁREA ADMINISTRATIVA · PORTO FRANCO ONLINE</div>
+      <h2>Gestão da <em>vitrine.</em></h2>
+
+      <section id="admin-login">
+        <p id="admin-auth-status">Entre com uma conta Supabase que tenha papel de administrador.</p>
+        <div id="admin-login-fields">
+          <label>E-mail<input id="admin-email" type="email" autocomplete="username" required></label>
+          <label>Senha<input id="admin-password" type="password" autocomplete="current-password" required></label>
+          <button type="button" id="admin-signin" class="button button-red">Entrar ↗</button>
+        </div>
+        <button type="button" id="admin-signout" class="button button-outline" hidden>Sair</button>
+      </section>
+
+      <div id="admin-editor" hidden>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab is-active" data-tab="vitrine" role="tab">Vitrine</button>
+          <button type="button" class="tab" data-tab="calculadora" role="tab">Calculadora de preço</button>
+        </div>
+
+        <div class="tab-panel" data-panel="vitrine">
+          <h3>Adicionar peça à coleção</h3>
+          <form id="product-form">
+            <label>Nome da peça<input id="product-name" maxlength="100" required placeholder="Nome do produto"></label>
+            <label>Descrição<input id="product-description" maxlength="240" placeholder="Material, uso ou detalhe"></label>
+            <div class="admin-fields">
+              <label>Valor (R$)<input id="product-price" type="number" min=".01" step=".01" required placeholder="0,00"></label>
+              <label>Categoria<input id="product-category" maxlength="50" placeholder="Ex.: decoração"></label>
+            </div>
+            <label>Link da imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label>
+            <button class="button button-red" id="product-submit" type="submit">Publicar peça +</button>
+          </form>
+          <div class="admin-divider"></div>
+          <h3>Identidade e redes</h3>
+          <label>Nome provisório da vitrine<input id="brand-name" maxlength="60" value="Porto Franco Online"></label>
+          <label>Instagram<input id="social-one" type="url" placeholder="Link oficial (opcional)"></label>
+          <label>Outra rede<input id="social-two" type="url" placeholder="Link oficial (opcional)"></label>
+          <button type="button" class="button button-outline" id="save-settings">Salvar identidade</button>
+        </div>
+
+        <div class="tab-panel" data-panel="calculadora" hidden>
+          <h3>Calculadora de preço</h3>
+          <p class="muted">Estimativa de custo e preço sugerido com base nos dados da impressão.</p>
+          <form id="calc-form">
+            <div class="field-grid">
+              <label>Nome da peça<input id="piece-name" placeholder="Ex.: suporte de mesa" maxlength="80"></label>
+              <label>Material<select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option><option>Outro</option></select></label>
+              <label>Material utilizado (g)<input id="grams" type="number" min=".1" step=".1" value="35" required></label>
+              <label>Tempo de impressão (h)<input id="hours" type="number" min=".01" step=".01" value="2.5" required></label>
+              <label>Preço do filamento (R$/kg)<input id="spool-price" type="number" min="0" step=".01" value="95" required></label>
+              <label>Potência (W)<input id="watts" type="number" min="0" value="120"></label>
+              <label>Energia (R$/kWh)<input id="energy-rate" type="number" min="0" step=".01" value=".95"></label>
+              <label>Máquina (R$/h)<input id="machine-rate" type="number" min="0" step=".01" value="1.5"></label>
+              <label>Mão de obra (R$)<input id="labor" type="number" min="0" step=".01" value="5"></label>
+              <label>Extras (R$)<input id="extras" type="number" min="0" step=".01" value="2"></label>
+              <label>Perdas (%)<input id="waste" type="number" min="0" max="99" step=".1" value="8"></label>
+              <label>Taxas (%)<input id="fees" type="number" min="0" max="90" step=".1" value="8"></label>
+            </div>
+            <label class="margin-label">Margem desejada <span><input id="margin" type="range" min="0" max="80" value="35"><b id="margin-value">35%</b></span></label>
+          </form>
+          <div class="calc-result">
+            <small>PREÇO SUGERIDO</small>
+            <output id="price-output">R$ 0,00</output>
+            <div class="calc-breakdown">
+              <span>Material <b id="material-cost">R$ 0,00</b></span>
+              <span>Energia <b id="energy-cost">R$ 0,00</b></span>
+              <span>Máquina <b id="machine-cost">R$ 0,00</b></span>
+              <span>Trabalho e extras <b id="labor-cost">R$ 0,00</b></span>
+              <span>Perdas <b id="waste-cost">R$ 0,00</b></span>
+              <span>Custo total <b id="total-cost">R$ 0,00</b></span>
+              <span>Taxas <b id="fee-cost">R$ 0,00</b></span>
+              <span>Lucro estimado <b id="profit-cost">R$ 0,00</b></span>
+            </div>
+          </div>
+          <p class="calc-foot">Estimativa para apoio interno. Confira os custos, tarifas e taxas aplicáveis ao seu caso.</p>
+        </div>
+      </div>
+      <small class="admin-foot">Somente contas com papel de administrador podem publicar alterações.</small>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=4"></script>
+  <script type="module" src="hero3d.js?v=4"></script>
+</body>
+</html>
