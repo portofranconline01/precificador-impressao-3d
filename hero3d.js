@@ -126,7 +126,7 @@ if (!canvas || !stage) {
       const narrow = stage.clientWidth <= 700;
       group.position.y = Math.sin(t * 0.9) * 0.06 - progress * 0.4 + (narrow ? 1.95 : 0);
       // Em telas largas a peça fica à direita, deixando espaço para os capítulos.
-      const side = stage.clientWidth > 700 ? 2.0 : 0;
+      const side = stage.clientWidth > 700 ? 1.4 : 0;
       group.position.x += (side - group.position.x) * 0.08;
       const zoom = (narrow ? 0.5 : 0.78) + 0.12 * Math.sin(progress * Math.PI);
       group.scale.setScalar(zoom);
