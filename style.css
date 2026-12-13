@@ -902,3 +902,20 @@ footer .footer-wa { color: var(--accent); }
   .scene::before { top: 12px; left: 3vw; }
   .scene::after { bottom: 12px; right: 3vw; }
 }
+
+/* ===== TESTE 5: acabamento estilo referência (HUD em cima e embaixo, cartão de vidro, serifa itálica) ===== */
+.hud-meta { position: absolute; left: 5vw; right: 5vw; z-index: 3; display: flex; justify-content: space-between; font: 500 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #8d8f98; pointer-events: none; }
+.hud-top { top: 96px; }
+.hud-bottom { bottom: 18px; }
+.glass-note { position: absolute; z-index: 3; top: 22%; right: 5vw; width: 260px; padding: 18px 20px; background: rgba(15,16,18,.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); }
+.glass-note p { margin: 0; font: 400 15px/1.55 var(--body); color: #e7e7ea; }
+.glass-note .mono-label { margin-bottom: 10px; }
+.chapter em, .section h2 em, .scene-copy h2 em, .about h2 em, .cta-band h3 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+.chapter h1 { letter-spacing: -.04em; }
+.chapter h1 em { color: #fff; }
+.chapter h1 em::after { content: ""; }
+.chapter p { border-left: 1px solid var(--accent); padding-left: 14px; }
+@media (max-width: 900px) { .glass-note { top: auto; bottom: 120px; right: 4vw; width: 220px; } .hud-top { top: 78px; } }
+@media (max-width: 620px) { .hud-meta span:last-child { display: none; } .glass-note { display: none; } .hud-top { top: 74px; } }
+
+.seal { display: none; }
