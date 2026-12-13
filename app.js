@@ -143,13 +143,24 @@
     fav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
     fav.addEventListener("click", event => { event.stopPropagation(); toggleFavorite(item.id); });
     imageWrap.append(fav);
+    // Sacola: botão de compra do cartão (o pedido segue pelo WhatsApp).
+    const cartBtn = document.createElement("button");
+    cartBtn.type = "button";
+    cartBtn.className = "product-cart";
+    cartBtn.dataset.id = item.id;
+    const inCart = window.P3DShop?.inCart(item.id) || false;
+    cartBtn.setAttribute("aria-pressed", String(inCart));
+    cartBtn.setAttribute("aria-label", `Adicionar à sacola: ${item.name}`);
+    cartBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1 13H6z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
+    cartBtn.addEventListener("click", event => { event.stopPropagation(); window.P3DShop?.toggle(item); });
+    imageWrap.append(cartBtn);
     const zoomHint = document.createElement("span");
     zoomHint.className = "product-zoom";
     zoomHint.textContent = "Ver detalhes";
     imageWrap.append(zoomHint);
     // Clique na foto ou no nome abre a janela com fotos ampliadas e visualização 3D.
     const openView = event => {
-      if (event.target.closest(".product-edit, .product-delete")) return;
+      if (event.target.closest(".product-edit, .product-delete, .product-fav, .product-cart")) return;
       openProductView(item);
     };
     imageWrap.addEventListener("click", openView);
@@ -907,10 +918,6 @@
     activeCategory = "";
     $("#catalog-search").value = "";
     renderProducts();
-  });
-  $("#filter-toggle").addEventListener("click", () => {
-    const open = $("#filters").classList.toggle("is-open");
-    $("#filter-toggle").setAttribute("aria-expanded", String(open));
   });
   // Atalhos de categoria: preenchem a busca e levam até os modelos.
   document.querySelectorAll("[data-search]").forEach(tile => tile.addEventListener("click", () => {
