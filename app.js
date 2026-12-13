@@ -220,9 +220,34 @@
   }
 
   // Reduz fotos grandes para no máximo 1400 px e converte para WEBP (ou JPG), deixando a vitrine leve.
+  // Fotos HEIC/HEIF (padrão do iPhone): o Safari abre direto; nos outros navegadores um conversor é carregado só quando preciso.
+  const isHeic = file => /^image\/hei[cf]/.test(file.type) || /\.hei[cf]$/i.test(file.name || "");
+  let heicLib = null;
+  function loadHeicLib() {
+    heicLib ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+      script.onload = () => window.heic2any ? resolve(window.heic2any) : reject(new Error("conversor HEIC indisponível"));
+      script.onerror = () => { heicLib = null; reject(new Error("não foi possível carregar o conversor HEIC")); };
+      document.head.append(script);
+    });
+    return heicLib;
+  }
+  async function decodeImage(file) {
+    try {
+      return await createImageBitmap(file);
+    } catch (error) {
+      if (!isHeic(file)) throw error;
+      $("#product-image-status").textContent = "Convertendo foto HEIC…";
+      const heic2any = await loadHeicLib();
+      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+      return createImageBitmap(Array.isArray(converted) ? converted[0] : converted);
+    }
+  }
+
   async function shrinkImage(file) {
     if (file.type === "image/gif") return { blob: file, ext: "gif", type: file.type };
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await decodeImage(file);
     const scale = Math.min(1, COVER_MAX / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
@@ -241,7 +266,7 @@
     const button = $(".cover-button");
     if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar a capa.");
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return toast("Envie uma imagem JPG, PNG, WEBP ou GIF.");
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type) && !isHeic(file)) return toast("Envie uma imagem JPG, PNG, WEBP, GIF ou HEIC.");
     if (file.size > 25 * 1024 * 1024) return toast("A foto passa de 25 MB. Escolha uma menor.");
     button.classList.add("is-busy");
     status.textContent = "Preparando a foto…";
@@ -272,7 +297,7 @@
     $("#product-form").reset();
     updateSourceLink();
     updateCoverPreview();
-    $("#product-image-status").textContent = "JPG, PNG ou WEBP. A foto é reduzida antes de enviar.";
+    $("#product-image-status").textContent = "JPG, PNG, WEBP ou HEIC. A foto é reduzida antes de enviar.";
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
     updatePreview();
