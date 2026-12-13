@@ -22,3 +22,9 @@ create policy "modelos: admin altera" on storage.objects
 create policy "modelos: admin apaga" on storage.objects
   for delete to authenticated
   using (bucket_id = 'modelos' and (select public.is_admin()));
+
+-- Leitura pelo admin: o Storage precisa dela para listar e apagar arquivos.
+drop policy if exists "modelos: admin lê" on storage.objects;
+create policy "modelos: admin lê" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'modelos' and (select public.is_admin()));
