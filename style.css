@@ -278,3 +278,16 @@ dialog::backdrop { background: #2b2d4266; backdrop-filter: blur(4px); }
 
 /* Elementos ocultos pelo JS ficam ocultos mesmo com display definido na classe. */
 [hidden] { display: none !important; }
+
+/* Envio da capa do modelo */
+.cover-field { margin-bottom: 14px; }
+.cover-title { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.cover-box { display: grid; grid-template-columns: 130px 1fr; gap: 16px; align-items: start; padding: 14px; border: 2px dashed #2b2d4433; border-radius: 16px; background: #fffaf2; }
+.cover-box.is-dragging { border-color: var(--accent); background: #fff1e6; }
+.cover-thumb { width: 130px; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #f1ebe1; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.cover-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cover-actions { display: grid; gap: 8px; justify-items: start; }
+.cover-button { cursor: pointer; margin: 0 !important; }
+.cover-button.is-busy { opacity: .6; pointer-events: none; }
+.admin-card .cover-link { width: 100%; margin: 4px 0 0; font-weight: 500; color: var(--muted); }
+@media (max-width: 620px) { .cover-box { grid-template-columns: 1fr; } .cover-thumb { width: 100%; max-width: 220px; } }

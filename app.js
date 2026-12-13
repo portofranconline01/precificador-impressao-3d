@@ -188,6 +188,7 @@
     $("#product-description").value = item.description || "";
     $("#product-category").value = item.category || "";
     $("#product-image").value = item.image || "";
+    updateCoverPreview();
     $("#product-source").value = item.source || "";
     updateSourceLink();
     $("#product-grams").value = item.grams ?? "";
@@ -206,10 +207,72 @@
     link.href = url || "#";
   }
 
+  // ---- Capa do modelo: prévia e envio da foto para o Supabase Storage ----
+  const COVER_BUCKET = "modelos";
+  const COVER_MAX = 1400;
+
+  function updateCoverPreview() {
+    const url = safeUrl($("#product-image").value.trim());
+    const img = $("#product-image-preview");
+    img.hidden = !url;
+    $("#product-image-empty").hidden = !!url;
+    if (url) img.src = url; else img.removeAttribute("src");
+  }
+
+  // Reduz fotos grandes para no máximo 1400 px e converte para WEBP (ou JPG), deixando a vitrine leve.
+  async function shrinkImage(file) {
+    if (file.type === "image/gif") return { blob: file, ext: "gif", type: file.type };
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, COVER_MAX / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const toBlob = (type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
+    let blob = await toBlob("image/webp", 0.85);
+    if (blob && blob.type === "image/webp") return { blob, ext: "webp", type: "image/webp" };
+    blob = await toBlob("image/jpeg", 0.85);
+    return { blob, ext: "jpg", type: "image/jpeg" };
+  }
+
+  async function uploadCover(file) {
+    const status = $("#product-image-status");
+    const button = $(".cover-button");
+    if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar a capa.");
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return toast("Envie uma imagem JPG, PNG, WEBP ou GIF.");
+    if (file.size > 25 * 1024 * 1024) return toast("A foto passa de 25 MB. Escolha uma menor.");
+    button.classList.add("is-busy");
+    status.textContent = "Preparando a foto…";
+    try {
+      const { blob, ext, type } = await shrinkImage(file);
+      if (!blob) throw new Error("não foi possível ler a imagem");
+      if (blob.size > 5 * 1024 * 1024) throw new Error("a foto ficou maior que 5 MB mesmo reduzida");
+      status.textContent = "Enviando…";
+      const path = `capas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await db.storage.from(COVER_BUCKET).upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
+      if (error) throw error;
+      const { data } = db.storage.from(COVER_BUCKET).getPublicUrl(path);
+      $("#product-image").value = data.publicUrl;
+      updateCoverPreview();
+      status.textContent = "Capa enviada. Clique em publicar ou salvar para aplicar no modelo.";
+      toast("Capa enviada.");
+    } catch (error) {
+      status.textContent = "Falha no envio: " + (error?.message || "erro desconhecido");
+      toast("Não foi possível enviar a capa.");
+    } finally {
+      button.classList.remove("is-busy");
+      $("#product-image-file").value = "";
+    }
+  }
+
   function resetProductForm() {
     editId = null;
     $("#product-form").reset();
     updateSourceLink();
+    updateCoverPreview();
+    $("#product-image-status").textContent = "JPG, PNG ou WEBP. A foto é reduzida antes de enviar.";
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
     updatePreview();
@@ -390,6 +453,17 @@
   });
 
   $("#product-source").addEventListener("input", updateSourceLink);
+  $("#product-image").addEventListener("input", updateCoverPreview);
+  $("#product-image-file").addEventListener("change", event => uploadCover(event.target.files[0]));
+  // Também aceita arrastar a foto para o quadro da capa.
+  const coverBox = $(".cover-box");
+  coverBox.addEventListener("dragover", event => { event.preventDefault(); coverBox.classList.add("is-dragging"); });
+  coverBox.addEventListener("dragleave", () => coverBox.classList.remove("is-dragging"));
+  coverBox.addEventListener("drop", event => {
+    event.preventDefault();
+    coverBox.classList.remove("is-dragging");
+    uploadCover(event.dataTransfer.files[0]);
+  });
   $("#product-grams").addEventListener("input", updatePreview);
   $("#product-hours").addEventListener("input", updatePreview);
 
