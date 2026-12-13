@@ -155,13 +155,18 @@
       process.className = "product-process";
       process.textContent = currentAdmin && item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
       meta.append(label, process);
+    } else {
+      const label = document.createElement("span");
+      label.className = "product-onrequest";
+      label.textContent = "Sob orçamento";
+      meta.append(label);
     }
     const quote = document.createElement("a");
     quote.className = "product-quote";
     quote.href = quoteLink(item.name);
     quote.target = "_blank";
     quote.rel = "noopener";
-    quote.textContent = "Orçamento no WhatsApp ↗";
+    quote.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>Pedir orçamento';
     info.append(title, desc, meta, quote);
     card.append(imageWrap, info);
     return card;
@@ -226,6 +231,8 @@
     $("#product-source").value = item.source || "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
+    $("#product-grams").value = item.grams ?? "";
+    $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
     selectTab("vitrine");
     updatePreview();
@@ -336,18 +343,16 @@
     updatePreview();
   }
 
-  // Aviso abaixo de "Mostrar valor na vitrine": mostra o valor calculado na aba Custos e margem.
+  // Valor calculado ao vivo no formulário do modelo (custos e margem vêm da aba Custos e margem).
   function updatePreview() {
+    const out = $("#product-price-live");
     const note = $("#product-price-note");
-    const item = editId ? products.find(p => p.id === editId) : null;
-    if (!rates) { note.textContent = "Defina os custos na aba Custos e margem para calcular valores."; return; }
-    if (item && Number.isFinite(item.price)) {
-      note.textContent = `Valor calculado: ${money(item.price)} (${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h). Para mudar, use a aba Custos e margem.`;
-      return;
-    }
-    note.textContent = item
-      ? "Sem valor calculado. Informe gramas e horas desta peça na aba Custos e margem."
-      : "Depois de publicar, informe gramas e horas da peça na aba Custos e margem.";
+    const r = liveRates();
+    const g = $("#product-grams").value, h = $("#product-hours").value;
+    const calc = r ? priceFor(Number(g), Number(h), r) : null;
+    out.textContent = calc ? money(calc.price) : "—";
+    if (calc) note.textContent = `Material ${money(calc.material)} · Energia ${money(calc.energy)} · Máquina ${money(calc.machine)} · Custo ${money(calc.cost)} + margem de ${r.markup}%.`;
+    else note.textContent = "Informe gramas e horas. O valor usa os custos e a margem da aba Custos e margem.";
   }
 
   // ---- Valor por peça (aba Custos e margem) ----
@@ -428,6 +433,7 @@
   // Ao mudar qualquer custo, os valores das peças são recalculados na hora.
   function refreshLivePrices() {
     updateEnergyFields();
+    updatePreview();
     document.querySelectorAll("#piece-costs .piece-row[data-id]").forEach(row => row.dispatchEvent(new Event("recalc")));
   }
 
@@ -554,12 +560,19 @@
     // Gramas, horas e valor ficam na aba Custos e margem; aqui só se escolhe se o valor aparece.
     const previous = editId ? products.find(p => p.id === editId) : null;
     const showPrice = $("#product-show-price").checked;
-    if (showPrice && !Number.isFinite(previous?.price)) {
-      return toast("Esta peça ainda não tem valor. Informe gramas e horas na aba Custos e margem.");
+    const gRaw = $("#product-grams").value, hRaw = $("#product-hours").value;
+    const grams = gRaw === "" ? null : Number(gRaw);
+    const hours = hRaw === "" ? null : Number(hRaw);
+    if ((grams !== null && !(grams > 0 && grams < 100000)) || (hours !== null && !(hours > 0 && hours < 10000))) {
+      return toast("Confira gramas e horas.");
     }
+    // Se ainda não há custos salvos, salva os da aba Custos e margem para o valor ficar registrado.
+    if (grams && hours && !rates && !await saveRatesFromForm()) return;
+    const calc = rates && grams && hours ? priceFor(grams, hours, rates) : null;
+    if (showPrice && !calc) return toast("Para mostrar o valor, informe gramas e horas da peça.");
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, source,
-      grams: previous?.grams ?? null, hours: previous?.hours ?? null, price: previous?.price ?? null, showPrice,
+      grams, hours, price: calc ? calc.price : null, showPrice,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };
     const wasEditing = !!editId;
@@ -569,7 +582,7 @@
       if (!await saveInternal([base])) toast("Modelo salvo, mas não foi possível guardar os dados internos.");
       resetProductForm();
       renderPieceCosts();
-      toast(wasEditing ? "Modelo atualizado na vitrine." : "Modelo publicado. Defina o valor na aba Custos e margem, se quiser.");
+      toast(wasEditing ? "Modelo atualizado na vitrine." : "Modelo publicado na vitrine.");
     }
   });
 
@@ -616,6 +629,8 @@
     uploadCover(event.dataTransfer.files[0]);
   });
   $("#piece-filter").addEventListener("input", renderPieceCosts);
+  $("#product-grams").addEventListener("input", updatePreview);
+  $("#product-hours").addEventListener("input", updatePreview);
 
   // Salva gramas, horas e "mostrar valor" de todas as peças listadas na aba Custos e margem.
   $("#save-pieces").addEventListener("click", async () => {
@@ -673,6 +688,13 @@
   });
 
   $("#catalog-search").addEventListener("input", renderProducts);
+  // Atalhos de categoria: preenchem a busca e levam até os modelos.
+  document.querySelectorAll("[data-search]").forEach(tile => tile.addEventListener("click", () => {
+    $("#catalog-search").value = tile.dataset.search;
+    activeCategory = "";
+    renderProducts();
+    $("#colecao").scrollIntoView({ behavior: "smooth" });
+  }));
   $("#catalog-sort").addEventListener("change", renderProducts);
 
   const adminDialog = $("#admin-dialog");
