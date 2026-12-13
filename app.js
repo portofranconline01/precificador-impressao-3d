@@ -43,14 +43,45 @@
     return { material, energy, machine, labor: r.labor, cost, price: Math.round(price * 100) / 100 };
   }
 
-  // O link da página original (Bambu Studio) nunca vai para a vitrine pública.
-  const withoutSource = ({ source, ...rest }) => rest;
+  // A vitrine pública recebe só o que o cliente pode ver. Link de origem, gramas e horas ficam na tabela privada,
+  // e o preço só vai para a vitrine quando o admin marca "Mostrar valor na vitrine".
+  const publicItem = ({ source, grams, hours, showPrice, price, ...rest }) =>
+    ({ ...rest, price: showPrice && Number.isFinite(price) ? price : null });
+  // Ao ler a vitrine, descarta qualquer dado interno que tenha ficado salvo nela por versões antigas.
+  const withoutSource = ({ source, grams, hours, showPrice, ...rest }) => rest;
+
+  const internalRow = p => ({ id: p.id, url: p.source || null, grams: p.grams ?? null, hours: p.hours ?? null, show_price: !!p.showPrice });
+  const internalEmpty = row => !row.url && row.grams === null && row.hours === null && !row.show_price;
 
   async function loadSources() {
-    const { data, error } = await db.from("precificador3d_fontes").select("id,url");
+    const { data, error } = await db.from("precificador3d_fontes").select("id,url,grams,hours,show_price");
     if (error) return;
-    const map = Object.fromEntries((data || []).map(row => [row.id, row.url]));
-    products = products.map(p => ({ ...p, source: map[p.id] || "" }));
+    const map = Object.fromEntries((data || []).map(row => [row.id, row]));
+    products = products.map(p => {
+      const row = map[p.id] || {};
+      const grams = row.grams === null || row.grams === undefined ? null : Number(row.grams);
+      const hours = row.hours === null || row.hours === undefined ? null : Number(row.hours);
+      return { ...p, source: row.url || "", grams, hours, showPrice: !!row.show_price };
+    });
+  }
+
+  // Recalcula o valor interno de cada peça com os custos atuais.
+  function applyPrices() {
+    products = products.map(p => {
+      const calc = rates && p.grams && p.hours ? priceFor(p.grams, p.hours, rates) : null;
+      return { ...p, price: calc ? calc.price : null };
+    });
+  }
+
+  // Grava os dados internos (link, gramas, horas, mostrar valor) das peças informadas.
+  async function saveInternal(items) {
+    const rows = items.map(internalRow);
+    const keep = rows.filter(r => !internalEmpty(r));
+    const drop = rows.filter(internalEmpty).map(r => r.id);
+    const results = [];
+    if (keep.length) results.push(await db.from("precificador3d_fontes").upsert(keep));
+    if (drop.length) results.push(await db.from("precificador3d_fontes").delete().in("id", drop));
+    return !results.some(r => r.error);
   }
 
   async function persistCatalog(next) {
@@ -99,6 +130,7 @@
       del.addEventListener("click", async () => {
         if (!await persistCatalog(products.filter(p => p.id !== item.id))) return;
         await db.from("precificador3d_fontes").delete().eq("id", item.id);
+        renderPieceCosts();
         toast("Modelo removido da vitrine.");
       });
       imageWrap.append(edit, del);
@@ -111,7 +143,8 @@
     desc.textContent = item.description || "Modelo produzido em impressão 3D.";
     const meta = document.createElement("div");
     meta.className = "product-meta";
-    if (Number.isFinite(item.price)) {
+    // O admin vê o valor só das peças marcadas para mostrar, igual ao cliente.
+    if (Number.isFinite(item.price) && (!currentAdmin || item.showPrice)) {
       const label = document.createElement("span");
       label.innerHTML = "<small>VALOR</small>";
       const price = document.createElement("strong");
@@ -119,7 +152,7 @@
       label.append(price);
       const process = document.createElement("span");
       process.className = "product-process";
-      process.textContent = item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
+      process.textContent = currentAdmin && item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
       meta.append(label, process);
     }
     const quote = document.createElement("a");
@@ -191,8 +224,7 @@
     updateCoverPreview();
     $("#product-source").value = item.source || "";
     updateSourceLink();
-    $("#product-grams").value = item.grams ?? "";
-    $("#product-hours").value = item.hours ?? "";
+    $("#product-show-price").checked = !!item.showPrice;
     $("#product-submit").textContent = "Salvar alterações ↗";
     selectTab("vitrine");
     updatePreview();
@@ -303,17 +335,69 @@
     updatePreview();
   }
 
+  // Aviso abaixo de "Mostrar valor na vitrine": mostra o valor calculado na aba Custos e margem.
   function updatePreview() {
-    const out = $("#product-price-preview");
-    const detail = $("#product-price-detail");
-    if (!rates) { out.textContent = "Defina os custos"; detail.textContent = "Aba Custos e margem."; return; }
-    const gramsRaw = $("#product-grams").value;
-    const hoursRaw = $("#product-hours").value;
-    if (gramsRaw === "" && hoursRaw === "") { out.textContent = "Sem valor"; detail.textContent = "Só orçamento no WhatsApp."; return; }
-    const r = priceFor(Number(gramsRaw), Number(hoursRaw), rates);
-    if (!r) { out.textContent = "—"; detail.textContent = "Informe gramas e horas."; return; }
-    out.textContent = money(r.price);
-    detail.textContent = `Custo ${money(r.cost)} + margem de ${rates.markup}%`;
+    const note = $("#product-price-note");
+    const item = editId ? products.find(p => p.id === editId) : null;
+    if (!rates) { note.textContent = "Defina os custos na aba Custos e margem para calcular valores."; return; }
+    if (item && Number.isFinite(item.price)) {
+      note.textContent = `Valor calculado: ${money(item.price)} (${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h). Para mudar, use a aba Custos e margem.`;
+      return;
+    }
+    note.textContent = item
+      ? "Sem valor calculado. Informe gramas e horas desta peça na aba Custos e margem."
+      : "Depois de publicar, informe gramas e horas da peça na aba Custos e margem.";
+  }
+
+  // ---- Valor por peça (aba Custos e margem) ----
+  function renderPieceCosts() {
+    const box = $("#piece-costs");
+    if (!box || !currentAdmin) return;
+    const term = ($("#piece-filter").value || "").trim().toLowerCase();
+    const list = products.filter(p => !term || p.name.toLowerCase().includes(term));
+    box.replaceChildren();
+    const head = document.createElement("div");
+    head.className = "piece-row is-head";
+    ["Peça", "Gramas", "Horas", "Valor", "Mostrar"].forEach(t => { const s = document.createElement("span"); s.textContent = t; head.append(s); });
+    box.append(head);
+    if (!list.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = products.length ? "Nenhuma peça com esse nome." : "Cadastre peças na aba Modelos.";
+      box.append(empty);
+      return;
+    }
+    list.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "piece-row";
+      row.dataset.id = p.id;
+      const name = document.createElement("span");
+      name.className = "piece-name";
+      name.textContent = p.name;
+      name.title = p.name;
+      const grams = Object.assign(document.createElement("input"), { type: "number", min: ".1", step: ".1", value: p.grams ?? "", placeholder: "g" });
+      grams.dataset.field = "grams";
+      grams.setAttribute("aria-label", `Gramas de ${p.name}`);
+      const hours = Object.assign(document.createElement("input"), { type: "number", min: ".01", step: ".01", value: p.hours ?? "", placeholder: "h" });
+      hours.dataset.field = "hours";
+      hours.setAttribute("aria-label", `Horas de ${p.name}`);
+      const out = document.createElement("output");
+      const show = Object.assign(document.createElement("input"), { type: "checkbox", checked: !!p.showPrice });
+      show.dataset.field = "show";
+      const showLabel = document.createElement("label");
+      showLabel.append(show, "Sim");
+      showLabel.title = "Mostrar valor na vitrine";
+      const update = () => {
+        const calc = rates ? priceFor(Number(grams.value), Number(hours.value), rates) : null;
+        out.textContent = calc ? money(calc.price) : (rates ? "Sem valor" : "Defina os custos");
+        out.classList.toggle("is-empty", !calc);
+      };
+      grams.addEventListener("input", update);
+      hours.addEventListener("input", update);
+      update();
+      row.append(name, grams, hours, out, showLabel);
+      box.append(row);
+    });
   }
 
   function fillRatesForm() {
@@ -348,6 +432,7 @@
     if (docs.configuracoes && typeof docs.configuracoes.brand === "string") settings = docs.configuracoes;
     if (currentAdmin) await loadSources();
     await loadRates();
+    if (currentAdmin) applyPrices();
     renderProducts();
     renderSettings();
     applyAccess();
@@ -366,7 +451,7 @@
     $("#admin-editor").hidden = !admin;
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
-    if (admin) fillRatesForm();
+    if (admin) { fillRatesForm(); renderPieceCosts(); }
     renderProducts();
   }
 
@@ -422,29 +507,27 @@
     const rawSource = $("#product-source").value.trim();
     const source = safeUrl(rawSource);
     if (rawSource && !source) return toast("O link da página original precisa ser HTTPS ou HTTP válido.");
-    const gramsRaw = $("#product-grams").value;
-    const hoursRaw = $("#product-hours").value;
-    const grams = gramsRaw === "" ? null : Number(gramsRaw);
-    const hours = hoursRaw === "" ? null : Number(hoursRaw);
     if (!name) return toast("Informe o nome do modelo.");
     if (rawImage && !image) return toast("A imagem precisa usar um endereço HTTPS ou HTTP válido.");
-    // Sem gramas e horas, o modelo fica sem valor e só mostra o orçamento no WhatsApp.
-    const hasCost = grams !== null || hours !== null;
-    if (hasCost && (!rates || !priceFor(grams, hours, rates))) return toast("Para calcular o valor, informe gramas e horas e defina os custos.");
-    const calc = hasCost ? priceFor(grams, hours, rates) : null;
+    // Gramas, horas e valor ficam na aba Custos e margem; aqui só se escolhe se o valor aparece.
+    const previous = editId ? products.find(p => p.id === editId) : null;
+    const showPrice = $("#product-show-price").checked;
+    if (showPrice && !Number.isFinite(previous?.price)) {
+      return toast("Esta peça ainda não tem valor. Informe gramas e horas na aba Custos e margem.");
+    }
     const base = {
-      id: editId || crypto.randomUUID(), name, description, category, image, source, grams, hours, price: calc ? calc.price : null,
-      createdAt: editId ? products.find(p => p.id === editId)?.createdAt || new Date().toISOString() : new Date().toISOString(),
+      id: editId || crypto.randomUUID(), name, description, category, image, source,
+      grams: previous?.grams ?? null, hours: previous?.hours ?? null, price: previous?.price ?? null, showPrice,
+      createdAt: previous?.createdAt || new Date().toISOString(),
     };
-    const next = editId ? products.map(p => p.id === editId ? base : p) : [base, ...products];
+    const wasEditing = !!editId;
+    const next = wasEditing ? products.map(p => p.id === editId ? base : p) : [base, ...products];
     if (next.length > 2000) return toast("O limite de 2000 modelos foi atingido.");
     if (await persistCatalog(next)) {
-      const sourceSave = source
-        ? await db.from("precificador3d_fontes").upsert({ id: base.id, url: source })
-        : await db.from("precificador3d_fontes").delete().eq("id", base.id);
-      if (sourceSave.error) toast("Modelo salvo, mas não foi possível guardar o link do Bambu Studio.");
+      if (!await saveInternal([base])) toast("Modelo salvo, mas não foi possível guardar os dados internos.");
       resetProductForm();
-      toast(editId ? "Modelo atualizado na vitrine." : "Modelo publicado na vitrine.");
+      renderPieceCosts();
+      toast(wasEditing ? "Modelo atualizado na vitrine." : "Modelo publicado. Defina o valor na aba Custos e margem, se quiser.");
     }
   });
 
@@ -462,12 +545,13 @@
       if (!name || (image && !img) || (source && !src)) { ignored.push(i + 1); return; }
       added.push({
         id: crypto.randomUUID(), name: name.slice(0, 100), description: "", category: category.slice(0, 50),
-        image: img, source: src, grams: null, hours: null, price: null, createdAt: new Date().toISOString(),
+        image: img, source: src, grams: null, hours: null, price: null, showPrice: false, createdAt: new Date().toISOString(),
       });
     });
     if (!added.length) return toast("Nenhuma linha válida. Confira o formato Nome | imagem | página | categoria.");
     if (products.length + added.length > 2000) return toast("O limite de 2000 modelos seria ultrapassado.");
     if (!await persistCatalog([...added, ...products])) return;
+    renderPieceCosts();
     const sources = added.filter(p => p.source).map(p => ({ id: p.id, url: p.source }));
     if (sources.length && (await db.from("precificador3d_fontes").upsert(sources)).error) {
       toast("Modelos cadastrados, mas não foi possível guardar os links de origem.");
@@ -489,8 +573,42 @@
     coverBox.classList.remove("is-dragging");
     uploadCover(event.dataTransfer.files[0]);
   });
-  $("#product-grams").addEventListener("input", updatePreview);
-  $("#product-hours").addEventListener("input", updatePreview);
+  $("#piece-filter").addEventListener("input", renderPieceCosts);
+
+  // Salva gramas, horas e "mostrar valor" de todas as peças listadas na aba Custos e margem.
+  $("#save-pieces").addEventListener("click", async () => {
+    if (!currentAdmin) return toast("Entre com uma conta administradora.");
+    const rows = [...document.querySelectorAll("#piece-costs .piece-row[data-id]")];
+    const changes = new Map();
+    for (const row of rows) {
+      const field = name => row.querySelector(`[data-field="${name}"]`);
+      const g = field("grams").value, h = field("hours").value;
+      const grams = g === "" ? null : Number(g);
+      const hours = h === "" ? null : Number(h);
+      const showPrice = field("show").checked;
+      const pieceName = row.querySelector(".piece-name").textContent;
+      if ((grams !== null && !(grams > 0 && grams < 100000)) || (hours !== null && !(hours > 0 && hours < 10000))) {
+        return toast(`Confira gramas e horas de "${pieceName}".`);
+      }
+      if (showPrice && !(rates && priceFor(grams, hours, rates))) {
+        return toast(`Para mostrar o valor de "${pieceName}", informe gramas e horas e salve os custos.`);
+      }
+      changes.set(row.dataset.id, { grams, hours, showPrice });
+    }
+    const touched = [];
+    products = products.map(p => {
+      const c = changes.get(p.id);
+      if (!c) return p;
+      const calc = rates && c.grams && c.hours ? priceFor(c.grams, c.hours, rates) : null;
+      const next = { ...p, ...c, price: calc ? calc.price : null };
+      touched.push(next);
+      return next;
+    });
+    if (!await saveInternal(touched)) return toast("Não foi possível salvar os dados internos das peças.");
+    if (!await persistCatalog(products)) return;
+    renderPieceCosts();
+    toast("Valores das peças salvos.");
+  });
 
   $("#rates-form").addEventListener("submit", event => event.preventDefault());
   $("#rate-markup").addEventListener("input", () => { $("#rate-markup-value").textContent = `${$("#rate-markup").value}%`; });
@@ -508,11 +626,9 @@
     const { error } = await db.from("precificador3d_custos").upsert({ id: "padrao", data: next });
     if (error) return toast("Não foi possível salvar os custos.");
     rates = next;
-    const recalculated = products.map(p => {
-      const calc = p.grams && p.hours ? priceFor(p.grams, p.hours, rates) : null;
-      return calc ? { ...p, price: calc.price } : p;
-    });
-    if (recalculated.length && !(await persistCatalog(recalculated))) return;
+    applyPrices();
+    if (products.length && !(await persistCatalog(products))) return;
+    renderPieceCosts();
     toast("Custos salvos e preços atualizados.");
     updatePreview();
   });

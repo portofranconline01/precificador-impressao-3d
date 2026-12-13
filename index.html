@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -175,12 +175,10 @@
             </div>
             <label>Página original do modelo (uso interno)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
             <a id="product-source-open" class="product-source" href="#" target="_blank" rel="noopener" hidden>Abrir página do modelo ↗</a>
-            <div class="admin-fields">
-              <label>Material usado (g) <small class="muted">opcional</small><input id="product-grams" type="number" min=".1" step=".1"></label>
-              <label>Tempo de impressão (h) <small class="muted">opcional</small><input id="product-hours" type="number" min=".01" step=".01"></label>
+            <div class="price-toggle">
+              <label class="check-row"><input id="product-show-price" type="checkbox"> Mostrar valor na vitrine</label>
+              <p class="muted" id="product-price-note">Sem valor calculado. Informe gramas e horas da peça na aba Custos e margem.</p>
             </div>
-            <p class="muted">Sem gramas e horas, o modelo aparece só com o botão de orçamento no WhatsApp (ideal para modelos do Bambu Studio).</p>
-            <div class="price-preview"><small>VALOR FINAL DA PEÇA</small><output id="product-price-preview">Defina os custos primeiro</output><span id="product-price-detail"></span></div>
             <button class="button button-red" id="product-submit" type="submit">Publicar modelo +</button>
           </form>
           <details class="import-box">
@@ -206,6 +204,11 @@
             <label class="margin-label">Margem sobre o custo <span><input id="rate-markup" type="range" min="0" max="300" step="1"><b id="rate-markup-value">0%</b></span></label>
             <button type="button" class="button button-red" id="save-rates">Salvar custos e atualizar preços</button>
           </form>
+          <h3 class="piece-heading">Valor por peça</h3>
+          <p class="muted">Informe gramas e horas de cada peça para calcular o valor. Marque <b>Mostrar</b> para o valor aparecer na vitrine. Sem marcar, a peça mostra só o botão de orçamento.</p>
+          <input id="piece-filter" class="piece-filter" type="search" placeholder="Buscar peça pelo nome" aria-label="Buscar peça">
+          <div class="piece-costs" id="piece-costs"></div>
+          <button type="button" class="button button-red" id="save-pieces">Salvar valores das peças</button>
         </div>
 
         <div class="tab-panel" data-panel="identidade" hidden>
@@ -225,7 +228,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=7"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <script type="module" src="hero3d.js?v=18"></script>
 </body>
 </html>

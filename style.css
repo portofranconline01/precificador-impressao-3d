@@ -291,3 +291,24 @@ dialog::backdrop { background: #2b2d4266; backdrop-filter: blur(4px); }
 .cover-button.is-busy { opacity: .6; pointer-events: none; }
 .admin-card .cover-link { width: 100%; margin: 4px 0 0; font-weight: 500; color: var(--muted); }
 @media (max-width: 620px) { .cover-box { grid-template-columns: 1fr; } .cover-thumb { width: 100%; max-width: 220px; } }
+
+/* Valor por peça (aba Custos e margem) e opção de mostrar valor */
+.price-toggle { margin: 10px 0 4px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 16px; background: #fffaf2; }
+.price-toggle p { margin: 6px 0 0; font-size: 13px; }
+.admin-card .check-row { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; cursor: pointer; }
+.check-row input, .piece-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.piece-heading { margin-top: 30px; }
+.admin-card .piece-filter { width: 100%; margin: 6px 0 10px; }
+.piece-costs { display: grid; gap: 8px; max-height: 420px; overflow: auto; padding-right: 4px; margin-bottom: 8px; }
+.piece-row { display: grid; grid-template-columns: minmax(0, 1.6fr) 90px 90px minmax(90px, .9fr) 70px; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid #2b2d4422; border-radius: 12px; background: #fff; }
+.piece-row.is-head { background: transparent; border: 0; padding-top: 0; padding-bottom: 0; font: 700 11px var(--body); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.piece-row .piece-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.piece-row input[type="number"] { width: 100%; padding: 8px; margin: 0; }
+.piece-row output { font: 700 16px var(--display); color: var(--accent); }
+.piece-row output.is-empty { color: var(--muted); font: 500 13px var(--body); }
+.piece-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+@media (max-width: 620px) {
+  .piece-row { grid-template-columns: 1fr 1fr; }
+  .piece-row .piece-name { grid-column: 1 / -1; }
+  .piece-row.is-head { display: none; }
+}
