@@ -3,124 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fff7ec">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Peças de impressão 3D da Porto Franco Online. Escolha seu modelo e veja o valor.">
   <title>Porto Franco Online — peças em 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=35">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-brand"><span class="brand-symbol">PF<span>·</span></span>PORTO FRANCO ONLINE<small>peças em impressão 3D</small></div>
-    <span class="loader-count" id="loader-count">000</span>
-    <div class="loader-bar"><i id="loader-bar"></i></div>
+  <div class="rh-announce" role="region" aria-label="Benefícios">
+    <span>5% OFF pagando no Pix</span>
+    <span>Frete grátis acima de R$ 99,99</span>
+    <span>Compra segura · até 3x no cartão</span>
   </div>
-  <div class="bg-grid" aria-hidden="true"><span></span></div>
 
-
-  <header class="topbar">
-    <button class="brand brand-button" id="open-admin" type="button" aria-label="Área administrativa da Porto Franco Online" title="Área administrativa">
-      <span class="brand-symbol">PF<span>·</span></span>
-      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
-    </button>
-    <nav>
-      <a href="#colecao">Modelos</a>
-      <a href="#sobre">Como funciona</a>
-      <a class="button button-red nav-cta" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento</a>
-    </nav>
+  <header class="rh-header">
+    <div class="rh-row">
+      <a class="rh-icon rh-menu" href="#colecao" aria-label="Ver modelos">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </a>
+      <a class="rh-logo" href="#inicio" aria-label="Porto Franco Online">
+        <span class="rh-logo-mark">PF</span>
+        <span class="rh-logo-text">porto franco<small>online · impressão 3D</small></span>
+      </a>
+      <div class="rh-icons">
+        <button class="rh-icon" id="open-admin" type="button" aria-label="Área administrativa" title="Área administrativa">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+        </button>
+        <a class="rh-icon" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7h14l-1 13H6z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+        </a>
+      </div>
+    </div>
+    <form class="rh-search" role="search" onsubmit="event.preventDefault();document.getElementById('catalog-search').value=this.q.value;document.getElementById('colecao').scrollIntoView();document.getElementById('catalog-search').dispatchEvent(new Event('input'));">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input name="q" type="search" placeholder="O que você procura?" aria-label="Buscar modelo">
+    </form>
   </header>
 
   <main id="inicio">
-    <!-- Cena fixa: a peça 3D acompanha a rolagem e os capítulos entram um a um -->
-    <section class="stage" id="stage">
-      <div class="stage-sticky">
-        <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="seal" id="seal" aria-hidden="true">
-          <svg viewBox="0 0 400 400">
-            <defs><path id="seal-circle" d="M200 200 m-150 0 a150 150 0 1 1 300 0 a150 150 0 1 1 -300 0"/></defs>
-            <path class="seal-body" d="M188.4 13.8 Q200.0 4.0 211.6 13.8 Q223.2 23.5 237.0 17.1 Q250.7 10.7 259.4 23.1 Q268.1 35.5 283.1 32.9 Q298.0 30.3 303.2 44.5 Q308.4 58.8 323.5 60.1 Q338.6 61.4 339.9 76.5 Q341.2 91.6 355.5 96.8 Q369.7 102.0 367.1 116.9 Q364.5 131.9 376.9 140.6 Q389.3 149.3 382.9 163.0 Q376.5 176.8 386.2 188.4 Q396.0 200.0 386.2 211.6 Q376.5 223.2 382.9 237.0 Q389.3 250.7 376.9 259.4 Q364.5 268.1 367.1 283.1 Q369.7 298.0 355.5 303.2 Q341.2 308.4 339.9 323.5 Q338.6 338.6 323.5 339.9 Q308.4 341.2 303.2 355.5 Q298.0 369.7 283.1 367.1 Q268.1 364.5 259.4 376.9 Q250.7 389.3 237.0 382.9 Q223.2 376.5 211.6 386.2 Q200.0 396.0 188.4 386.2 Q176.8 376.5 163.0 382.9 Q149.3 389.3 140.6 376.9 Q131.9 364.5 116.9 367.1 Q102.0 369.7 96.8 355.5 Q91.6 341.2 76.5 339.9 Q61.4 338.6 60.1 323.5 Q58.8 308.4 44.5 303.2 Q30.3 298.0 32.9 283.1 Q35.5 268.1 23.1 259.4 Q10.7 250.7 17.1 237.0 Q23.5 223.2 13.8 211.6 Q4.0 200.0 13.8 188.4 Q23.5 176.8 17.1 163.0 Q10.7 149.3 23.1 140.6 Q35.5 131.9 32.9 116.9 Q30.3 102.0 44.5 96.8 Q58.8 91.6 60.1 76.5 Q61.4 61.4 76.5 60.1 Q91.6 58.8 96.8 44.5 Q102.0 30.3 116.9 32.9 Q131.9 35.5 140.6 23.1 Q149.3 10.7 163.0 17.1 Q176.8 23.5 188.4 13.8Z"/>
-            <circle class="seal-line" cx="200" cy="200" r="168"/>
-            <text class="seal-text"><textPath href="#seal-circle" textLength="930">IMPRESSO CAMADA A CAMADA ✦ FEITO SOB MEDIDA ✦ PORTO FRANCO ONLINE ✦</textPath></text>
-          </svg>
+    <section class="rh-hero" aria-label="Destaque">
+      <div class="rh-hero-card">
+        <div class="rh-hero-copy">
+          <span class="rh-eyebrow">Impressão 3D feita com carinho</span>
+          <h1>Peças únicas,<br>feitas para você</h1>
+          <p>Presentes, decoração e colecionáveis impressos em 3D, com acabamento caprichado. Escolha um modelo ou peça o seu.</p>
+          <div class="rh-actions">
+            <a class="rh-btn" href="#colecao">Ver modelos</a>
+            <a class="rh-btn rh-btn-ghost" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
+          </div>
         </div>
-        <canvas id="hero-3d" aria-hidden="true"></canvas>
-        <div class="showcase-label" aria-live="polite"><small id="showcase-count">01 / 08</small><strong id="showcase-name">Vaso arco-íris</strong></div>
-        <div class="hero-fallback" aria-hidden="true"></div>
-        <div class="hud-meta hud-top" aria-hidden="true"><span>Porto Franco / Impressão 3D</span><span>Sob encomenda</span></div>
-        <div class="glass-note" aria-hidden="true"><span class="mono-label">Processo</span><p>Cada peça é impressa camada por camada, do seu jeito.</p></div>
-        <div class="hud-meta hud-bottom" aria-hidden="true"><span>Vitrine · 01 / 05</span><span>Role para explorar ↓</span></div>
-        <div class="chapters">
-          <article class="chapter" data-chapter="1">
-            <div class="eyebrow"><i></i> DESIGN QUE GANHA FORMA</div>
-            <h1>Ideias em outra<br><em>dimensão.</em></h1>
-            <p>Peças decorativas, personagens e lembranças, impressas sob encomenda.</p>
-            <form class="hero-search" role="search" onsubmit="event.preventDefault();document.getElementById('catalog-search').value=this.q.value;document.getElementById('colecao').scrollIntoView();document.getElementById('catalog-search').dispatchEvent(new Event('input'));">
-              <input name="q" type="search" placeholder="O que você procura? Ex.: chaveiro, vaso, personagem" aria-label="Buscar modelo">
-              <button type="submit">Buscar</button>
-            </form>
-            <div class="hero-actions">
-              <a class="button button-red" href="#colecao">Ver modelos ↘</a>
-              <a class="button button-outline" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
-            </div>
-          </article>
-        </div>
-        <div class="scroll-cue" aria-hidden="true"><span></span>ROLE PARA EXPLORAR</div>
-        <div class="seq seq-hero" aria-hidden="true">SEQ 01 / 05</div>
+        <figure class="rh-feature">
+          <div class="rh-feature-img">
+            <img id="feature-bg" alt="" hidden>
+          </div>
+          <figcaption>
+            <strong id="feature-name">Sua peça aqui</strong>
+            <span id="feature-price">Sob orçamento</span>
+            <button type="button" class="rh-btn rh-btn-small" id="feature-open" hidden>Ver modelo</button>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Cena 2: peça em destaque, em tela cheia (a foto vem do primeiro modelo cadastrado) -->
-    <section class="scene scene-feature" id="destaque" aria-label="Peça em destaque">
-      <img id="feature-bg" class="scene-bg" alt="" hidden>
-      <div class="scene-glass feature-card">
-        <span class="mono-label">Peça em destaque</span>
-        <strong id="feature-price">Sob orçamento</strong>
-      </div>
-      <div class="scene-copy">
-        <span class="mono-label">Modelo da vitrine</span>
-        <h2 id="feature-name">Sua peça <em>aqui.</em></h2>
-        <p class="scene-text">Escolha um modelo da vitrine ou mande sua ideia. A gente confere o tamanho, a cor e o valor com você.</p>
-        <div class="scene-actions">
-          <button type="button" class="button button-outline" id="feature-open" hidden>Ver modelo</button>
-          <a class="button button-red" href="#colecao">Ver todos ↘</a>
-        </div>
-      </div>
-      <div class="seq" aria-hidden="true">SEQ 02 / 05</div>
+    <section class="rh-cats" id="categorias" aria-label="Categorias">
+      <button type="button" class="rh-cat" data-search="decor">Decoração</button>
+      <button type="button" class="rh-cat" data-search="person">Personagens</button>
+      <button type="button" class="rh-cat" data-search="chave">Chaveiros</button>
+      <button type="button" class="rh-cat" data-search="festa">Festas</button>
+      <button type="button" class="rh-cat" data-search="util">Utilidades</button>
+      <button type="button" class="rh-cat" data-search="presente">Presentes</button>
     </section>
 
-    <section class="categories section scene" id="categorias" aria-label="Categorias">
-      <div class="seq" aria-hidden="true">SEQ 03 / 05</div>
-      <div class="cat-head reveal-3d">
-        <span class="mono-label">Tipos de peça</span>
-        <h2>Escolha o <em>tipo.</em></h2>
-      </div>
-      <div class="cat-grid">
-        <button type="button" class="cat-tile cat-yellow" data-search="decor"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h14l-2 8c5 3 8 8 8 14 0 7-6 10-13 10s-13-3-13-10c0-6 3-11 8-14z"/><path d="M14 26h20"/></svg></span><strong>Decoração</strong></button>
-        <button type="button" class="cat-tile cat-pink" data-search="person"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M12 40c0-8 5-14 12-14s12 6 12 14"/><path d="M21 14h.01M27 14h.01"/></svg></span><strong>Personagens</strong></button>
-        <button type="button" class="cat-tile cat-sky" data-search="chave"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="9"/><circle cx="17" cy="17" r="3"/><path d="m23 23 15 15M32 32l4-4M36 36l4-4"/></svg></span><strong>Chaveiros</strong></button>
-        <button type="button" class="cat-tile cat-mint" data-search="festa"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m8 40 10-28 18 18z"/><path d="M28 8c2 2 2 4 0 6M36 12c3 1 4 3 3 6M40 22c-2 0-3 1-4 3"/></svg></span><strong>Festas</strong></button>
-        <button type="button" class="cat-tile cat-purple" data-search="util"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8a9 9 0 0 0-8 12L8 34a4 4 0 0 0 6 6l14-14a9 9 0 0 0 12-8l-6 2-4-4z"/></svg></span><strong>Utilidades</strong></button>
-        <button type="button" class="cat-tile cat-orange" data-search="presente"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-10-6-10-1s7 1 10 1c3 0 10 4 10-1s-7-5-10 1"/></svg></span><strong>Presentes</strong></button>
-      </div>
-    </section>
-
-    <section class="collection section scene" id="colecao">
-      <div class="seq" aria-hidden="true">SEQ 04 / 05</div>
-      <div class="section-heading reveal-3d">
+    <section class="rh-catalog" id="colecao" aria-label="Modelos">
+      <div class="rh-catalog-head">
         <div>
           <h2>Modelos</h2>
+          <span class="rh-count">Peças impressas em 3D</span>
         </div>
-      </div>
-      <div class="catalog-toolbar">
-        <label class="searchbox"><span>⌕</span><input id="catalog-search" placeholder="Buscar um modelo" aria-label="Buscar um modelo"></label>
-        <select id="catalog-sort" aria-label="Ordenar modelos">
-          <option value="recent">Novidades</option>
-          <option value="name">Nome A–Z</option>
-          <option value="price">Menor preço</option>
-        </select>
+        <div class="rh-tools">
+          <label class="rh-searchbox">
+            <input id="catalog-search" placeholder="Buscar um modelo" aria-label="Buscar um modelo">
+          </label>
+          <select id="catalog-sort" aria-label="Ordenar modelos">
+            <option value="recent">Novidades</option>
+            <option value="name">Nome A–Z</option>
+            <option value="price">Menor preço</option>
+          </select>
+        </div>
       </div>
       <div class="chips" id="chips" role="toolbar" aria-label="Categorias"></div>
       <div class="product-grid" id="product-grid"></div>
@@ -128,40 +99,38 @@
       <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
       <div class="empty-state" id="empty-catalog">
         <div class="empty-symbol">PF<span>·</span></div>
-        <div class="eyebrow">PRIMEIRA EDIÇÃO</div>
         <h3>Novos modelos estão a caminho.</h3>
         <p>Os modelos disponíveis e seus valores aparecerão aqui.</p>
       </div>
     </section>
 
-    <section class="about section scene" id="sobre">
-      <div class="seq" aria-hidden="true">SEQ 05 / 05</div>
-      <div class="about-orbit" aria-hidden="true"></div>
-      <div class="frame reveal-3d" aria-hidden="true"><span class="frame-mark">PF<i>·</i></span><small>impressão 3D · sob encomenda</small></div>
-      <div class="how-head reveal-3d">
-        <span class="mono-label">Processo</span>
-        <h2>Como <em>funciona.</em></h2>
-      </div>
-      <ol class="steps">
-        <li class="step reveal-3d"><span class="step-num">1</span><h3>Escolha</h3><p>Veja um modelo ou mande sua ideia.</p></li>
-        <li class="step reveal-3d"><span class="step-num">2</span><h3>Combine</h3><p>Cor, tamanho e valor pelo WhatsApp.</p></li>
-        <li class="step reveal-3d"><span class="step-num">3</span><h3>Receba</h3><p>Impressa, conferida e entregue.</p></li>
+    <section class="rh-steps" id="sobre" aria-label="Como funciona">
+      <h2>Como funciona</h2>
+      <ol>
+        <li><span>1</span><h3>Escolha</h3><p>Veja um modelo ou mande sua ideia.</p></li>
+        <li><span>2</span><h3>Combine</h3><p>Cor, tamanho e valor pelo WhatsApp.</p></li>
+        <li><span>3</span><h3>Receba</h3><p>Impressa, conferida e entregue.</p></li>
       </ol>
-      <div class="cta-band reveal-3d">
+      <div class="rh-cta">
         <h3>Tem uma ideia?</h3>
-        <a class="button button-red" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
+        <a class="rh-btn" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
       </div>
     </section>
   </main>
 
-  <footer>
-    <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
-      <span class="brand-symbol">PF<span>·</span></span>
-      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
-    </button>
-    <a class="footer-wa" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale no WhatsApp</a>
-    <span class="footer-copy">© <span id="year"></span></span>
+  <footer class="rh-footer">
+    <div>
+      <strong>Porto Franco Online</strong>
+      <p>Peças de impressão 3D sob encomenda.</p>
+    </div>
+    <div class="rh-footer-links">
+      <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale no WhatsApp</a>
+      <button class="rh-link" id="open-admin-footer" type="button">Área administrativa</button>
+    </div>
+    <span class="footer-copy">© <span id="year"></span> Porto Franco Online</span>
   </footer>
+
+  <a class="rh-wa-float" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale conosco</a>
 
   <dialog id="admin-dialog">
     <div class="admin-card" id="admin-form">
@@ -278,12 +247,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
-  <script src="motion.js?v=8"></script>
-  <script src="app.js?v=21"></script>
-  <script type="module" src="hero3d.js?v=18"></script>
+  <script src="app.js?v=22"></script>
   <script type="module" src="product-view.js?v=3"></script>
 </body>
 </html>
