@@ -1101,3 +1101,30 @@ footer .brand-symbol { background: var(--lemon); color: var(--ink); }
 .cat-tile:hover strong, .cat-tile:focus-visible strong { color: inherit; }
 .catalog-toolbar select, .searchbox input { color: var(--ink); background-color: #fff; }
 .searchbox input::placeholder { color: #6b6785; }
+
+/* ===== TESTE 7: início sem rolagem presa, fundo creme com forma laranja ===== */
+.stage, .stage-sticky { height: 100vh; min-height: 0; }
+.stage { height: 100vh; }
+.stage-sticky { height: 100vh; background: var(--paper); }
+.stage-sticky::before { display: block; content: ""; position: absolute; z-index: 0; width: min(54vw, 720px); aspect-ratio: 1; border-radius: 50%; background: var(--tangerine); right: -6vw; top: 12%; border: 2.5px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.stage-sticky::after { display: none; }
+.scroll-cue, .seq-hero { display: none; }
+.hud-meta { color: var(--ink); }
+.hud-top span:first-child { font-weight: 800; }
+.chapter h1 { color: var(--ink); }
+.chapter h1 em { color: var(--tangerine); }
+.chapter p { color: var(--ink); border-left-color: var(--tangerine); }
+.eyebrow { color: var(--ink); }
+.eyebrow i { background: var(--tangerine); }
+.hero-search { background: #fff; border-color: var(--ink); }
+.showcase-label strong, .showcase-label small { color: var(--ink); }
+.showcase-label small { color: var(--ink); }
+.glass-note { background: #fff; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.glass-note p { color: var(--ink); }
+.glass-note .mono-label { background: var(--tangerine); color: #fff; }
+.hud i, .hud-meta { color: var(--ink); }
+.hero-actions .button-red { background: var(--tangerine) !important; color: #fff !important; }
+.hero-actions .button-red:hover { background: var(--ink) !important; }
+.stage-sticky::before { background: var(--tangerine) !important; }
+.stage-sticky::before { left: 58vw !important; right: auto !important; top: 14% !important; width: min(36vw, 540px) !important; }
+@media (max-width: 620px) { .stage-sticky::before { display: none !important; } }
