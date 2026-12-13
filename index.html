@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -20,7 +20,6 @@
   </div>
   <div class="bg-grid" aria-hidden="true"><span></span></div>
 
-  <div class="announce"><span>Impressão 3D sob encomenda</span><i>•</i><span>Orçamento grátis pelo WhatsApp</span><i>•</i><span>Cores e tamanhos personalizados</span></div>
 
   <header class="topbar">
     <button class="brand brand-button" id="open-admin" type="button" aria-label="Área administrativa da Porto Franco Online" title="Área administrativa">
@@ -28,7 +27,6 @@
       <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
     </button>
     <nav>
-      <a href="#categorias">Categorias</a>
       <a href="#colecao">Modelos</a>
       <a href="#sobre">Como funciona</a>
       <a class="button button-red nav-cta" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento</a>
@@ -54,22 +52,11 @@
           <article class="chapter" data-chapter="1">
             <div class="eyebrow"><i></i> DESIGN QUE GANHA FORMA</div>
             <h1>Ideias em outra<br><em>dimensão.</em></h1>
-            <p>Modelos decorativos, personagens, lembranças de festa e peças sob medida, prontos para sair da tela.</p>
+            <p>Peças decorativas, personagens e lembranças, impressas sob encomenda.</p>
             <div class="hero-actions">
               <a class="button button-red" href="#colecao">Ver modelos ↘</a>
               <a class="button button-outline" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
             </div>
-          </article>
-          <article class="chapter" data-chapter="2">
-            <div class="eyebrow"><i></i> CAMADA A CAMADA</div>
-            <h2>Cada camada,<br><em>uma escolha.</em></h2>
-            <p>Escolha o modelo, veja o tempo de impressão e o material usados e o valor final da peça.</p>
-          </article>
-          <article class="chapter" data-chapter="3">
-            <div class="eyebrow"><i></i> DA TELA PARA A MÃO</div>
-            <h2>Da tela<br>para <em>a mão.</em></h2>
-            <p>Peças feitas em Porto Franco, sob encomenda, do primeiro protótipo à produção.</p>
-            <a class="button button-red" href="#colecao">Ver modelos <span>↘</span></a>
           </article>
         </div>
         <div class="scroll-cue" aria-hidden="true"><span></span>ROLE PARA EXPLORAR</div>
@@ -86,26 +73,23 @@
 
     <section class="categories section" id="categorias" aria-label="Categorias">
       <div class="cat-head reveal-3d">
-        <div class="eyebrow">O QUE DÁ PARA IMPRIMIR</div>
-        <h2>Explore por <em>categoria.</em></h2>
+        <h2>Categorias</h2>
       </div>
       <div class="cat-grid">
-        <button type="button" class="cat-tile cat-yellow" data-search="decor"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h14l-2 8c5 3 8 8 8 14 0 7-6 10-13 10s-13-3-13-10c0-6 3-11 8-14z"/><path d="M14 26h20"/></svg></span><strong>Decoração</strong><small>Vasos, placas e enfeites</small></button>
-        <button type="button" class="cat-tile cat-pink" data-search="person"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M12 40c0-8 5-14 12-14s12 6 12 14"/><path d="M21 14h.01M27 14h.01"/></svg></span><strong>Personagens</strong><small>Bonecos e miniaturas</small></button>
-        <button type="button" class="cat-tile cat-sky" data-search="chave"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="9"/><circle cx="17" cy="17" r="3"/><path d="m23 23 15 15M32 32l4-4M36 36l4-4"/></svg></span><strong>Chaveiros</strong><small>Nomes, logos e mimos</small></button>
-        <button type="button" class="cat-tile cat-mint" data-search="festa"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m8 40 10-28 18 18z"/><path d="M28 8c2 2 2 4 0 6M36 12c3 1 4 3 3 6M40 22c-2 0-3 1-4 3"/></svg></span><strong>Festas</strong><small>Lembranças e topos de bolo</small></button>
-        <button type="button" class="cat-tile cat-purple" data-search="util"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8a9 9 0 0 0-8 12L8 34a4 4 0 0 0 6 6l14-14a9 9 0 0 0 12-8l-6 2-4-4z"/></svg></span><strong>Utilidades</strong><small>Suportes e organizadores</small></button>
-        <button type="button" class="cat-tile cat-orange" data-search="presente"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-10-6-10-1s7 1 10 1c3 0 10 4 10-1s-7-5-10 1"/></svg></span><strong>Presentes</strong><small>Peças personalizadas</small></button>
+        <button type="button" class="cat-tile cat-yellow" data-search="decor"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h14l-2 8c5 3 8 8 8 14 0 7-6 10-13 10s-13-3-13-10c0-6 3-11 8-14z"/><path d="M14 26h20"/></svg></span><strong>Decoração</strong></button>
+        <button type="button" class="cat-tile cat-pink" data-search="person"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M12 40c0-8 5-14 12-14s12 6 12 14"/><path d="M21 14h.01M27 14h.01"/></svg></span><strong>Personagens</strong></button>
+        <button type="button" class="cat-tile cat-sky" data-search="chave"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="9"/><circle cx="17" cy="17" r="3"/><path d="m23 23 15 15M32 32l4-4M36 36l4-4"/></svg></span><strong>Chaveiros</strong></button>
+        <button type="button" class="cat-tile cat-mint" data-search="festa"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m8 40 10-28 18 18z"/><path d="M28 8c2 2 2 4 0 6M36 12c3 1 4 3 3 6M40 22c-2 0-3 1-4 3"/></svg></span><strong>Festas</strong></button>
+        <button type="button" class="cat-tile cat-purple" data-search="util"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8a9 9 0 0 0-8 12L8 34a4 4 0 0 0 6 6l14-14a9 9 0 0 0 12-8l-6 2-4-4z"/></svg></span><strong>Utilidades</strong></button>
+        <button type="button" class="cat-tile cat-orange" data-search="presente"><span class="cat-icon"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28M24 12c-3-6-10-6-10-1s7 1 10 1c3 0 10 4 10-1s-7-5-10 1"/></svg></span><strong>Presentes</strong></button>
       </div>
     </section>
 
     <section class="collection section" id="colecao">
       <div class="section-heading reveal-3d">
         <div>
-          <div class="eyebrow">MODELOS DISPONÍVEIS <span class="line"></span></div>
-          <h2>Escolha o seu<br><em>modelo.</em></h2>
+          <h2>Modelos</h2>
         </div>
-        <p>Escolha o modelo e peça o orçamento direto pelo WhatsApp. Quando houver valor calculado, ele aparece na peça.</p>
       </div>
       <div class="catalog-toolbar">
         <label class="searchbox"><span>⌕</span><input id="catalog-search" placeholder="Buscar um modelo" aria-label="Buscar um modelo"></label>
@@ -130,50 +114,27 @@
     <section class="about section" id="sobre">
       <div class="about-orbit" aria-hidden="true"></div>
       <div class="how-head reveal-3d">
-        <div class="eyebrow">COMO FUNCIONA</div>
-        <h2>Da escolha à peça <em>na sua mão.</em></h2>
+        <h2>Como <em>funciona.</em></h2>
       </div>
       <ol class="steps">
-        <li class="step reveal-3d"><span class="step-num">1</span><h3>Escolha o modelo</h3><p>Veja a vitrine ou mande a sua ideia, foto ou referência.</p></li>
-        <li class="step reveal-3d"><span class="step-num">2</span><h3>Combine no WhatsApp</h3><p>Cor, tamanho e prazo. Você recebe o valor antes de imprimir.</p></li>
-        <li class="step reveal-3d"><span class="step-num">3</span><h3>Impressão camada a camada</h3><p>A peça é impressa em filamento colorido, conferida e acabada à mão.</p></li>
-        <li class="step reveal-3d"><span class="step-num">4</span><h3>Retire ou receba</h3><p>Combinamos a entrega em Porto Franco e região.</p></li>
+        <li class="step reveal-3d"><span class="step-num">1</span><h3>Escolha</h3><p>Veja um modelo ou mande sua ideia.</p></li>
+        <li class="step reveal-3d"><span class="step-num">2</span><h3>Combine</h3><p>Cor, tamanho e valor pelo WhatsApp.</p></li>
+        <li class="step reveal-3d"><span class="step-num">3</span><h3>Receba</h3><p>Impressa, conferida e entregue.</p></li>
       </ol>
       <div class="cta-band reveal-3d">
-        <div>
-          <h3>Tem uma ideia? A gente imprime.</h3>
-          <p>Peça seu orçamento sem compromisso pelo WhatsApp.</p>
-        </div>
-        <div class="contact-strip">
-          <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98115-0506</a>
-          <a href="https://wa.me/5599982144355?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98214-4355</a>
-        </div>
+        <h3>Tem uma ideia?</h3>
+        <a class="button button-red" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
-          <span class="brand-symbol">PF<span>·</span></span>
-          <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
-        </button>
-        <p>Peças decorativas, personagens, lembranças e itens sob medida, impressos em 3D camada a camada.</p>
-      </div>
-      <nav class="footer-col" aria-label="Rodapé">
-        <strong>Navegação</strong>
-        <a href="#categorias">Categorias</a>
-        <a href="#colecao">Modelos</a>
-        <a href="#sobre">Como funciona</a>
-      </nav>
-      <div class="footer-col">
-        <strong>Atendimento</strong>
-        <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98115-0506</a>
-        <a href="https://wa.me/5599982144355?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98214-4355</a>
-      </div>
-    </div>
-    <div class="footer-bottom"><span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span><span class="footer-copy">Feito em impressão 3D</span></div>
+    <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
+      <span class="brand-symbol">PF<span>·</span></span>
+      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
+    </button>
+    <a class="footer-wa" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale no WhatsApp</a>
+    <span class="footer-copy">© <span id="year"></span></span>
   </footer>
 
   <dialog id="admin-dialog">
