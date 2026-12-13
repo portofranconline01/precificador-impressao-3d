@@ -26,7 +26,9 @@
     const el = document.createElement("div");
     el.className = "toast";
     el.textContent = message;
-    document.body.append(el);
+    el.setAttribute("role", "status");
+    // Com o painel aberto, o aviso precisa ficar dentro dele para aparecer por cima.
+    (document.querySelector("dialog[open]") || document.body).append(el);
     setTimeout(() => el.remove(), 3200);
   }
 
@@ -426,21 +428,58 @@
   adminDialog.addEventListener("click", event => { if (event.target === adminDialog) adminDialog.close(); });
   document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => selectTab(tab.dataset.tab)));
 
-  $("#admin-signin").addEventListener("click", async () => {
-    const email = $("#admin-email").value.trim();
+  // Mensagem clara para cada motivo de falha no login.
+  function loginFail(message) {
+    currentAdmin = null;
+    applyAccess();
+    $("#admin-auth-status").textContent = message;
+    toast(message);
+  }
+
+  function loginErrorMessage(error) {
+    const code = error?.code || "";
+    const msg = (error?.message || "").toLowerCase();
+    if (code === "invalid_credentials" || msg.includes("invalid login")) return "E-mail ou senha incorretos.";
+    if (code === "email_not_confirmed" || msg.includes("not confirmed")) return "Este e-mail ainda não foi confirmado. Abra o link enviado por e-mail.";
+    if (code === "over_request_rate_limit" || error?.status === 429) return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
+    if (msg.includes("fetch") || msg.includes("network")) return "Sem conexão com o servidor. Verifique a internet.";
+    return "Não foi possível entrar: " + (error?.message || "erro desconhecido") + ".";
+  }
+
+  let signingIn = false;
+  async function signIn() {
+    if (signingIn) return;
+    const email = $("#admin-email").value.trim().toLowerCase();
     const password = $("#admin-password").value;
-    if (!email || !password || !db) return toast("Informe e-mail e senha da conta Supabase.");
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    if (error || !await checkAdmin(data?.user)) {
-      await db.auth.signOut();
-      currentAdmin = null;
-      applyAccess();
-      return toast("A conta não tem papel de administrador ou os dados não conferem.");
+    if (!db) return toast("O site não conseguiu carregar a conexão com o banco. Recarregue a página.");
+    if (!email || !password) return toast("Informe e-mail e senha.");
+    const button = $("#admin-signin");
+    signingIn = true;
+    button.disabled = true;
+    button.textContent = "Entrando…";
+    try {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return loginFail(loginErrorMessage(error));
+      if (!await checkAdmin(data?.user)) {
+        await db.auth.signOut();
+        return loginFail("Login feito, mas esta conta não tem permissão de administrador.");
+      }
+      $("#admin-password").value = "";
+      await loadData();
+      toast("Área administrativa conectada.");
+    } catch (error) {
+      loginFail(loginErrorMessage(error));
+    } finally {
+      signingIn = false;
+      button.disabled = false;
+      button.textContent = "Entrar ↗";
     }
-    $("#admin-password").value = "";
-    await loadData();
-    toast("Área administrativa conectada.");
-  });
+  }
+  $("#admin-signin").addEventListener("click", signIn);
+  // Enter nos campos de e-mail ou senha também faz o login.
+  ["#admin-email", "#admin-password"].forEach(sel => $(sel).addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); signIn(); }
+  }));
 
   $("#admin-signout").addEventListener("click", async () => {
     await db?.auth.signOut();

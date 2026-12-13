@@ -275,3 +275,6 @@ dialog::backdrop { background: #2b2d4266; backdrop-filter: blur(4px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Elementos ocultos pelo JS ficam ocultos mesmo com display definido na classe. */
+[hidden] { display: none !important; }
