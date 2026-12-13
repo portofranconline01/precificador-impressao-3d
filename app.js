@@ -130,7 +130,19 @@
     badges.className = "product-badges";
     if (safeUrl(item.model3d || "")) badges.insertAdjacentHTML("beforeend", '<span class="badge-360">360°</span>');
     if (photos.length > 1) badges.insertAdjacentHTML("beforeend", `<span class="badge-photos">${photos.length} fotos</span>`);
+    if (item.readyStock) badges.insertAdjacentHTML("beforeend", '<span class="badge-ready">Pronta entrega</span>');
+    if (item.onOffer) badges.insertAdjacentHTML("beforeend", '<span class="badge-offer">Em oferta</span>');
+    if (isNewItem(item)) badges.insertAdjacentHTML("beforeend", '<span class="badge-new">Novo</span>');
     if (badges.childElementCount) imageWrap.append(badges);
+    const fav = document.createElement("button");
+    fav.type = "button";
+    fav.className = "product-fav";
+    const liked = favorites.includes(item.id);
+    fav.setAttribute("aria-pressed", String(liked));
+    fav.setAttribute("aria-label", `Favoritar ${item.name}`);
+    fav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+    fav.addEventListener("click", event => { event.stopPropagation(); toggleFavorite(item.id); });
+    imageWrap.append(fav);
     const zoomHint = document.createElement("span");
     zoomHint.className = "product-zoom";
     zoomHint.textContent = "Ver detalhes";
@@ -228,32 +240,74 @@
     else status.textContent = "Carregando mais modelos…";
   }
 
+  const FAV_KEY = "pf3d-favoritos";
+  const PRICE_RANGES = { "0-50": [0, 50], "50-100": [50, 100], "100-200": [100, 200], "200-": [200, Infinity] };
+  const isNewItem = p => !!p.createdAt && Date.now() - new Date(p.createdAt).getTime() < 14 * 864e5;
+  function loadFavorites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      return Array.isArray(saved) ? saved.filter(id => typeof id === "string") : [];
+    } catch { return []; }
+  }
+  let favorites = loadFavorites();
+  function toggleFavorite(id) {
+    favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch { /* sem armazenamento: vale só nesta visita */ }
+    renderProducts();
+  }
+
   function renderChips() {
     const wrap = $("#chips");
-    const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const counts = new Map();
+    products.forEach(p => { if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
+    const categories = [...counts.keys()].sort((a, b) => a.localeCompare(b, "pt-BR"));
     wrap.replaceChildren();
-    ["", ...categories].forEach(cat => {
+    [["", products.length], ...categories.map(c => [c, counts.get(c)])].forEach(([cat, total]) => {
       const b = document.createElement("button");
       b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(cat === activeCategory));
       b.className = "chip" + (cat === activeCategory ? " is-active" : "");
-      b.textContent = cat || "Todos";
+      b.textContent = `${cat || "Todas"} (${total})`;
       b.addEventListener("click", () => { activeCategory = cat; renderProducts(); });
       wrap.append(b);
     });
     wrap.hidden = categories.length === 0;
   }
 
+  function matchesFilters(p, term) {
+    if (activeCategory && p.category !== activeCategory) return false;
+    if (!`${p.name} ${p.description || ""} ${p.category || ""}`.toLocaleLowerCase("pt-BR").includes(term)) return false;
+    if ($("#f-ready").checked && !p.readyStock) return false;
+    if ($("#f-custom").checked && !p.customizable) return false;
+    if ($("#f-offer").checked && !p.onOffer) return false;
+    if ($("#f-fav").checked && !favorites.includes(p.id)) return false;
+    const range = document.querySelector('input[name="price"]:checked')?.value;
+    if (range && PRICE_RANGES[range]) {
+      // Peças sem valor público ficam fora da faixa de preço.
+      if (!Number.isFinite(p.price)) return false;
+      const [min, max] = PRICE_RANGES[range];
+      if (p.price < min || p.price >= max) return false;
+    }
+    return true;
+  }
+
   function renderProducts() {
     const term = $("#catalog-search").value.trim().toLocaleLowerCase("pt-BR");
     const sort = $("#catalog-sort").value;
-    view = products.filter(p => (!activeCategory || p.category === activeCategory) && `${p.name} ${p.description || ""} ${p.category || ""}`.toLocaleLowerCase("pt-BR").includes(term));
+    view = products.filter(p => matchesFilters(p, term));
+    // Sem valor público, a peça vai para o fim nas ordenações por preço.
+    const priceOrder = (a, b, dir) => (Number.isFinite(a.price) ? 0 : 1) - (Number.isFinite(b.price) ? 0 : 1) || dir * ((a.price || 0) - (b.price || 0));
     if (sort === "name") view.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    if (sort === "price") view.sort((a, b) => a.price - b.price);
+    if (sort === "price-asc") view.sort((a, b) => priceOrder(a, b, 1));
+    if (sort === "price-desc") view.sort((a, b) => priceOrder(a, b, -1));
     if (sort === "recent") view.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    if (sort === "ready") view.sort((a, b) => (b.readyStock ? 1 : 0) - (a.readyStock ? 1 : 0) || (b.createdAt || "").localeCompare(a.createdAt || ""));
     $("#product-grid").replaceChildren();
     shown = 0;
     renderChips();
     $("#empty-catalog").hidden = products.length > 0;
+    $("#result-count").textContent = products.length ? `${view.length} ${view.length === 1 ? "modelo" : "modelos"}` : "Peças impressas em 3D";
     if (products.length && !view.length) {
       $("#feed-status").textContent = "Nenhum modelo encontrado com esse filtro.";
       return;
@@ -293,6 +347,9 @@
     $("#product-source").value = item.source || "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
+    $("#product-ready").checked = !!item.readyStock;
+    $("#product-custom").checked = !!item.customizable;
+    $("#product-offer").checked = !!item.onOffer;
     $("#product-grams").value = item.grams ?? "";
     $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
@@ -720,6 +777,7 @@
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
       grams, hours, price: calc ? calc.price : null, showPrice,
+      readyStock: $("#product-ready").checked, customizable: $("#product-custom").checked, onOffer: $("#product-offer").checked,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };
     const wasEditing = !!editId;
@@ -841,6 +899,19 @@
   });
 
   $("#catalog-search").addEventListener("input", renderProducts);
+  ["#f-ready", "#f-custom", "#f-offer", "#f-fav"].forEach(sel => $(sel).addEventListener("change", renderProducts));
+  document.querySelectorAll('input[name="price"]').forEach(radio => radio.addEventListener("change", renderProducts));
+  $("#filter-clear").addEventListener("click", () => {
+    ["#f-ready", "#f-custom", "#f-offer", "#f-fav"].forEach(sel => { $(sel).checked = false; });
+    document.querySelector('input[name="price"][value=""]').checked = true;
+    activeCategory = "";
+    $("#catalog-search").value = "";
+    renderProducts();
+  });
+  $("#filter-toggle").addEventListener("click", () => {
+    const open = $("#filters").classList.toggle("is-open");
+    $("#filter-toggle").setAttribute("aria-expanded", String(open));
+  });
   // Atalhos de categoria: preenchem a busca e levam até os modelos.
   document.querySelectorAll("[data-search]").forEach(tile => tile.addEventListener("click", () => {
     $("#catalog-search").value = tile.dataset.search;

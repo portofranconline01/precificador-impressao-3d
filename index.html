@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=36">
+  <link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -80,27 +80,57 @@
       <div class="rh-catalog-head">
         <div>
           <h2>Modelos</h2>
-          <span class="rh-count">Peças impressas em 3D</span>
+          <span class="rh-count" id="result-count">Peças impressas em 3D</span>
         </div>
         <div class="rh-tools">
-          <label class="rh-searchbox">
-            <input id="catalog-search" placeholder="Buscar um modelo" aria-label="Buscar um modelo">
-          </label>
+          <button type="button" class="rh-filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filtrar</button>
           <select id="catalog-sort" aria-label="Ordenar modelos">
+            <option value="relevant">Mais relevantes</option>
             <option value="recent">Novidades</option>
+            <option value="price-asc">Menor preço</option>
+            <option value="price-desc">Maior preço</option>
             <option value="name">Nome A–Z</option>
-            <option value="price">Menor preço</option>
+            <option value="ready">Pronta entrega primeiro</option>
           </select>
         </div>
       </div>
-      <div class="chips" id="chips" role="toolbar" aria-label="Categorias"></div>
-      <div class="product-grid" id="product-grid"></div>
-      <div class="feed-status" id="feed-status" aria-live="polite"></div>
-      <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
-      <div class="empty-state" id="empty-catalog">
-        <div class="empty-symbol">PF<span>·</span></div>
-        <h3>Novos modelos estão a caminho.</h3>
-        <p>Os modelos disponíveis e seus valores aparecerão aqui.</p>
+      <div class="rh-catalog-body">
+        <aside class="rh-filters" id="filters" aria-label="Filtros">
+          <div class="rh-filter-group">
+            <h4>Buscar</h4>
+            <input id="catalog-search" class="rh-searchbox" type="search" placeholder="Nome ou categoria" aria-label="Buscar um modelo">
+          </div>
+          <div class="rh-filter-group">
+            <h4>Categorias</h4>
+            <div class="chips" id="chips" role="radiogroup" aria-label="Categorias"></div>
+          </div>
+          <div class="rh-filter-group">
+            <h4>Mostrar só</h4>
+            <label class="rh-check"><input type="checkbox" id="f-ready"> Pronta entrega</label>
+            <label class="rh-check"><input type="checkbox" id="f-custom"> Personalizáveis</label>
+            <label class="rh-check"><input type="checkbox" id="f-offer"> Em oferta</label>
+            <label class="rh-check"><input type="checkbox" id="f-fav"> Meus favoritos</label>
+          </div>
+          <div class="rh-filter-group">
+            <h4>Preço</h4>
+            <label class="rh-check"><input type="radio" name="price" value="" checked> Todos</label>
+            <label class="rh-check"><input type="radio" name="price" value="0-50"> Até R$ 50</label>
+            <label class="rh-check"><input type="radio" name="price" value="50-100"> R$ 50 a R$ 100</label>
+            <label class="rh-check"><input type="radio" name="price" value="100-200"> R$ 100 a R$ 200</label>
+            <label class="rh-check"><input type="radio" name="price" value="200-"> Acima de R$ 200</label>
+          </div>
+          <button type="button" class="rh-link" id="filter-clear">Limpar filtros</button>
+        </aside>
+        <div class="rh-results">
+          <div class="product-grid" id="product-grid"></div>
+          <div class="feed-status" id="feed-status" aria-live="polite"></div>
+          <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
+          <div class="empty-state" id="empty-catalog">
+            <div class="empty-symbol">PF<span>·</span></div>
+            <h3>Novos modelos estão a caminho.</h3>
+            <p>Os modelos disponíveis e seus valores aparecerão aqui.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -195,6 +225,12 @@
               <div class="price-live"><small>VALOR CALCULADO</small><output id="product-price-live">—</output></div>
               <p class="muted" id="product-price-note">Informe gramas e horas. O valor usa os custos e a margem da aba Custos e margem.</p>
             </div>
+            <fieldset class="flag-box">
+              <legend>Como aparece na vitrine</legend>
+              <label class="check-row"><input id="product-ready" type="checkbox"> Pronta entrega</label>
+              <label class="check-row"><input id="product-custom" type="checkbox"> Personalizável</label>
+              <label class="check-row"><input id="product-offer" type="checkbox"> Em oferta</label>
+            </fieldset>
             <button class="button button-red" id="product-submit" type="submit">Publicar modelo +</button>
           </form>
           <details class="import-box">
@@ -248,7 +284,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=3"></script>
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
   <script type="module" src="product-view.js?v=3"></script>
 </body>
 </html>
