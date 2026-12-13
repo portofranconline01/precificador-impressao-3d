@@ -592,3 +592,15 @@ footer { background: #fff; border-top: 1px solid var(--line); }
 .catalog-toolbar select { flex: 0 0 auto; width: auto; max-width: 42%; }
 .section { overflow-x: clip; }
 @media (max-width: 620px) { .product-zoom, .product-badges span:not(.badge-360) { display: none; } }
+
+/* ===== TESTE: abertura mais curta e rolagem sem atraso ===== */
+html { scroll-behavior: auto; }
+.stage { height: 125vh; }
+.stage-sticky { height: calc(100vh - 64px); min-height: 520px; }
+@media (max-width: 900px) { .stage { height: 135vh; } }
+.hero-search { display: flex; width: 100%; max-width: 520px; margin: 0 0 22px; background: #fff; border: 1px solid #d1d5db; border-radius: 12px; overflow: hidden; pointer-events: auto; box-shadow: 0 8px 24px #1f233010; }
+.hero-search input { flex: 1; min-width: 0; border: 0; padding: 14px 16px; font-size: 15px; outline: none; background: transparent; }
+.hero-search button { border: 0; padding: 0 22px; background: var(--accent); color: #fff; font-weight: 700; }
+.chapter h1 { font-size: clamp(40px, 5vw, 70px); }
+.chapter p { margin-bottom: 18px; }
+.hero-actions { pointer-events: auto; }

@@ -42,7 +42,7 @@
     trigger: "#stage",
     start: "top top",
     end: "bottom bottom",
-    scrub: 0.6,
+    scrub: 0.2,
     onUpdate: self => window.dispatchEvent(new CustomEvent("hero:progress", { detail: { p: self.progress } })),
   });
 
@@ -50,7 +50,7 @@
   const chapters = gsap.utils.toArray(".chapter");
   if (!reduce && chapters.length) {
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: "#stage", start: "top top", end: "bottom bottom", scrub: 1 },
+      scrollTrigger: { trigger: "#stage", start: "top top", end: "bottom bottom", scrub: 0.3 },
     });
     chapters.forEach((chapter, i) => {
       if (i === 0) {
@@ -81,7 +81,7 @@
     gsap.utils.toArray(".reveal-3d").forEach(el => {
       gsap.fromTo(el,
         { opacity: 0, y: 80, rotateX: 18, transformPerspective: 1000 },
-        { opacity: 1, y: 0, rotateX: 0, duration: 1.1, ease: "expo.out", clearProps: "transform",
+        { opacity: 1, y: 0, rotateX: 0, duration: 0.6, ease: "power2.out", clearProps: "transform",
           scrollTrigger: { trigger: el, start: "top 88%" } });
     });
     // Parallax das camadas de fundo da seção "Sobre".

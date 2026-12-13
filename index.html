@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -53,6 +53,10 @@
             <div class="eyebrow"><i></i> DESIGN QUE GANHA FORMA</div>
             <h1>Ideias em outra<br><em>dimensão.</em></h1>
             <p>Peças decorativas, personagens e lembranças, impressas sob encomenda.</p>
+            <form class="hero-search" role="search" onsubmit="event.preventDefault();document.getElementById('catalog-search').value=this.q.value;document.getElementById('colecao').scrollIntoView();document.getElementById('catalog-search').dispatchEvent(new Event('input'));">
+              <input name="q" type="search" placeholder="O que você procura? Ex.: chaveiro, vaso, personagem" aria-label="Buscar modelo">
+              <button type="submit">Buscar</button>
+            </form>
             <div class="hero-actions">
               <a class="button button-red" href="#colecao">Ver modelos ↘</a>
               <a class="button button-outline" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
