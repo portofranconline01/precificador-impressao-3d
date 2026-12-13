@@ -389,7 +389,7 @@
       showLabel.title = "Mostrar valor na vitrine";
       const update = () => {
         const calc = rates ? priceFor(Number(grams.value), Number(hours.value), rates) : null;
-        out.textContent = calc ? money(calc.price) : (rates ? "Sem valor" : "Defina os custos");
+        out.textContent = calc ? money(calc.price) : (rates ? "Sem valor" : "Salve os custos");
         out.classList.toggle("is-empty", !calc);
       };
       grams.addEventListener("input", update);
