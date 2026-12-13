@@ -706,6 +706,20 @@ footer .footer-wa { color: #fff; }
 .cta-band { background: var(--ink); color: #fff; border: 0; border-radius: 22px; padding: 44px; margin-top: 56px; }
 .cta-band h3 { color: #fff; font: 800 clamp(34px, 4vw, 56px)/1 var(--display); letter-spacing: -.035em; text-transform: lowercase; }
 
+/* peça que sai do card e vai para a frente (ao clicar) */
+.product-image { transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease; }
+.product-card:hover .product-image { transform: translateY(-8px) scale(1.02); box-shadow: 0 34px 40px -20px #000; }
+.pv::backdrop { background: rgba(13,13,14,.82); backdrop-filter: blur(5px); }
+.pv.is-entering .pv-stage { animation: pvPop .8s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes pvPop {
+  0% { opacity: 0; transform: perspective(1000px) translateY(90px) scale(.8) rotateX(16deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+.pv-photo { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease; transform-style: preserve-3d; }
+.pv-photo img { filter: drop-shadow(0 34px 26px rgba(0,0,0,.55)); }
+.pv-photo.is-zoomed { transform: none; }
+
 /* ajustes de tamanho */
 @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 620px) {

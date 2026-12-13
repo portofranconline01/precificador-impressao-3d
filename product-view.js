@@ -69,6 +69,17 @@ photoBox.addEventListener("click", event => {
 photoBox.addEventListener("pointermove", event => { if (photoBox.classList.contains("is-zoomed")) setZoomOrigin(event); });
 photoBox.addEventListener("pointerleave", () => { photoImg.style.transformOrigin = "50% 50%"; });
 
+// Efeito de profundidade: a foto acompanha o mouse e parece sair da tela.
+photoBox.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch" || photoBox.classList.contains("is-zoomed")) return;
+  const rect = photoBox.getBoundingClientRect();
+  const px = (event.clientX - rect.left) / rect.width - 0.5;
+  const py = (event.clientY - rect.top) / rect.height - 0.5;
+  photoBox.style.setProperty("--rx", `${(-py * 12).toFixed(2)}deg`);
+  photoBox.style.setProperty("--ry", `${(px * 14).toFixed(2)}deg`);
+});
+photoBox.addEventListener("pointerleave", () => { photoBox.style.setProperty("--rx", "0deg"); photoBox.style.setProperty("--ry", "0deg"); });
+
 function showPhoto(i) {
   const photos = current.photos;
   if (!photos.length) return;
@@ -291,6 +302,10 @@ function open(data) {
   renderThumbs();
   if (current.photos.length) photoImg.src = current.photos[0]; else photoImg.removeAttribute("src");
   dialog.showModal();
+  // A peça sobe da vitrine para a frente da tela (animação CSS .is-entering).
+  dialog.classList.remove("is-entering");
+  void dialog.offsetWidth;
+  dialog.classList.add("is-entering");
   // Com arquivo 3D, a peça abre girando em 360°; sem ele, abre nas fotos.
   setMode(current.model3d ? "3d" : "photos");
 }
