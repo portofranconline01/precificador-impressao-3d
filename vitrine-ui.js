@@ -124,6 +124,46 @@
   $("#open-cart").addEventListener("click", () => open("cart"));
   $("#cart-send").addEventListener("click", e => { if (!cart.length) e.preventDefault(); });
 
+  // Pagamento: o servidor monta a cobrança com os preços do catálogo e devolve o link do Mercado Pago.
+  const checkoutBtn = $("#cart-checkout");
+  const cartMsg = $("#cart-msg");
+  checkoutBtn.addEventListener("click", async () => {
+    const cfg = window.P3D_SUPABASE;
+    if (!cart.length || !cfg) return;
+    cartMsg.textContent = "";
+    checkoutBtn.disabled = true;
+    checkoutBtn.textContent = "Abrindo pagamento…";
+    try {
+      const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: cfg.key },
+        body: JSON.stringify({ ids: cart.map(i => i.id) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.init_point) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
+      location.href = data.init_point;
+    } catch (err) {
+      cartMsg.textContent = err instanceof TypeError ? "Pagamento online ainda não está ligado neste site. Use o WhatsApp por enquanto." : err.message;
+      checkoutBtn.disabled = false;
+      checkoutBtn.textContent = "Pagar com Mercado Pago";
+    }
+  });
+
+  // Volta do Mercado Pago: mostra o resultado e esvazia a sacola quando o pagamento foi iniciado.
+  const back = new URLSearchParams(location.search).get("pedido");
+  if (back) {
+    history.replaceState(null, "", location.pathname);
+    const texts = {
+      ok: "Obrigado! Assim que o Mercado Pago confirmar o pagamento, o pedido segue para produção.",
+      pendente: "Pagamento pendente. Assim que for aprovado, o pedido segue para produção.",
+      erro: "O pagamento não foi concluído. Você pode tentar de novo.",
+    };
+    if (back === "ok") { cart = []; saveCart(); renderCart(); }
+    renderCart();
+    open("cart");
+    cartMsg.textContent = texts[back] || "";
+  }
+
   // API usada pelo app.js ao montar cada cartão.
   window.P3DShop = {
     inCart: id => cart.some(i => i.id === id),
