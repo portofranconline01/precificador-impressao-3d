@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -37,6 +37,7 @@
     <!-- Cena fixa: a peça 3D acompanha a rolagem e os capítulos entram um a um -->
     <section class="stage" id="stage">
       <div class="stage-sticky">
+        <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="seal" id="seal" aria-hidden="true">
           <svg viewBox="0 0 400 400">
             <defs><path id="seal-circle" d="M200 200 m-150 0 a150 150 0 1 1 300 0 a150 150 0 1 1 -300 0"/></defs>
