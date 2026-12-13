@@ -927,3 +927,4 @@ footer .footer-wa { color: var(--accent); }
   .hero-search { max-width: 100%; }
   .hero-search input { min-width: 0; font-size: 13px; }
 }
+@media (max-width: 620px) { .seq-hero { display: none; } }
