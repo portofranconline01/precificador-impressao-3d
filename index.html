@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -195,8 +195,15 @@
           <form id="rates-form">
             <div class="field-grid">
               <label>Filamento (R$/kg)<input id="rate-spool" type="number" min="0" step=".01" required></label>
-              <label>Potência da máquina (W)<input id="rate-watts" type="number" min="0" step="1" required></label>
-              <label>Energia (R$/kWh)<input id="rate-kwh" type="number" min="0" step=".01" required></label>
+              <div class="energy-box">
+                <label class="check-row"><input id="rate-energy-on" type="checkbox" checked> Cobrar energia elétrica</label>
+                <div class="admin-fields">
+                  <label>Potência da impressora (W)<input id="rate-watts" type="number" min="0" step="1" required></label>
+                  <label>Tarifa de energia (R$/kWh)<input id="rate-kwh" type="number" min="0" step=".01" required></label>
+                </div>
+                <p class="muted">Cálculo: potência ÷ 1000 × horas de impressão × tarifa. A tarifa está na conta de luz (valor do kWh com impostos).</p>
+                <p class="muted" id="energy-example"></p>
+              </div>
               <label>Máquina (R$/h)<input id="rate-machine" type="number" min="0" step=".01" required></label>
               <label>Mão de obra por peça (R$)<input id="rate-labor" type="number" min="0" step=".01" required></label>
               <label>Perdas (%)<input id="rate-waste" type="number" min="0" max="99" step=".1" required></label>
@@ -228,7 +235,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=7"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
   <script type="module" src="hero3d.js?v=18"></script>
 </body>
 </html>

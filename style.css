@@ -312,3 +312,9 @@ dialog::backdrop { background: #2b2d4266; backdrop-filter: blur(4px); }
   .piece-row .piece-name { grid-column: 1 / -1; }
   .piece-row.is-head { display: none; }
 }
+
+/* Energia opcional */
+.energy-box { grid-column: 1 / -1; padding: 12px 14px; border: 1.5px solid #2b2d4422; border-radius: 14px; background: #fffaf2; }
+.energy-box .admin-fields { margin-top: 10px; }
+.energy-box p { margin: 4px 0 0; font-size: 13px; }
+.energy-box input:disabled { opacity: .45; }

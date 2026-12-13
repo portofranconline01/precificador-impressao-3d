@@ -36,7 +36,8 @@
   function priceFor(grams, hours, r) {
     if (!r || !(grams > 0) || !(hours > 0)) return null;
     const material = grams * r.spool / 1000;
-    const energy = r.watts / 1000 * hours * r.kwh;
+    // Energia: potência (W) ÷ 1000 × horas × R$/kWh. Só entra quando "Cobrar energia" está marcado.
+    const energy = r.chargeEnergy === false ? 0 : r.watts / 1000 * hours * r.kwh;
     const machine = hours * r.machine;
     const cost = (material + energy + machine + r.labor) / (1 - r.waste / 100);
     const price = cost * (1 + r.markup / 100);
@@ -388,20 +389,59 @@
       showLabel.append(show, "Sim");
       showLabel.title = "Mostrar valor na vitrine";
       const update = () => {
-        const calc = rates ? priceFor(Number(grams.value), Number(hours.value), rates) : null;
-        out.textContent = calc ? money(calc.price) : (rates ? "Sem valor" : "Salve os custos");
+        const calc = priceFor(Number(grams.value), Number(hours.value), liveRates());
+        out.textContent = calc ? money(calc.price) : "Sem valor";
+        out.title = calc ? `Material ${money(calc.material)} · Energia ${money(calc.energy)} · Máquina ${money(calc.machine)} · Custo ${money(calc.cost)}` : "Informe gramas e horas";
         out.classList.toggle("is-empty", !calc);
       };
       grams.addEventListener("input", update);
       hours.addEventListener("input", update);
+      row.addEventListener("recalc", update);
       update();
       row.append(name, grams, hours, out, showLabel);
       box.append(row);
     });
   }
 
+  // Lê os custos digitados na tela. Devolve null se algum valor estiver inválido.
+  function readRatesForm() {
+    const r = {
+      spool: Number($("#rate-spool").value), watts: Number($("#rate-watts").value), kwh: Number($("#rate-kwh").value),
+      machine: Number($("#rate-machine").value), labor: Number($("#rate-labor").value), waste: Number($("#rate-waste").value),
+      markup: Number($("#rate-markup").value),
+    };
+    const ok = Object.values(r).every(Number.isFinite) && r.spool >= 0 && r.watts >= 0 && r.kwh >= 0 && r.machine >= 0 && r.labor >= 0 && r.waste >= 0 && r.waste < 90 && r.markup >= 0 && r.markup <= 1000;
+    return ok ? { ...r, chargeEnergy: $("#rate-energy-on").checked } : null;
+  }
+  // Custos usados no cálculo ao vivo: o que está na tela; se estiver inválido, os últimos salvos.
+  const liveRates = () => readRatesForm() || rates;
+
+  function updateEnergyFields() {
+    const on = $("#rate-energy-on").checked;
+    $("#rate-watts").disabled = !on;
+    $("#rate-kwh").disabled = !on;
+    $("#energy-example").textContent = on
+      ? `Exemplo: ${numberPt(Number($("#rate-watts").value) || 0, 0)} W em 2 h = ${numberPt((Number($("#rate-watts").value) || 0) / 1000 * 2, 2)} kWh × ${money(Number($("#rate-kwh").value) || 0)} = ${money((Number($("#rate-watts").value) || 0) / 1000 * 2 * (Number($("#rate-kwh").value) || 0))} de energia.`
+      : "Energia não entra no valor das peças.";
+  }
+
+  // Ao mudar qualquer custo, os valores das peças são recalculados na hora.
+  function refreshLivePrices() {
+    updateEnergyFields();
+    document.querySelectorAll("#piece-costs .piece-row[data-id]").forEach(row => row.dispatchEvent(new Event("recalc")));
+  }
+
+  async function saveRatesFromForm() {
+    const next = readRatesForm();
+    if (!next) { toast("Confira os custos. A perda deve ficar abaixo de 90% e a margem entre 0% e 1000%."); return false; }
+    const { error } = await db.from("precificador3d_custos").upsert({ id: "padrao", data: next });
+    if (error) { toast("Não foi possível salvar os custos."); return false; }
+    rates = next;
+    return true;
+  }
+
   function fillRatesForm() {
-    const r = rates || { spool: 95, watts: 120, kwh: 0.95, machine: 1.5, labor: 0, waste: 8, markup: 35 };
+    const r = rates || { spool: 95, watts: 120, kwh: 0.95, machine: 1.5, labor: 0, waste: 8, markup: 35, chargeEnergy: true };
     $("#rate-spool").value = r.spool;
     $("#rate-watts").value = r.watts;
     $("#rate-kwh").value = r.kwh;
@@ -410,6 +450,8 @@
     $("#rate-waste").value = r.waste;
     $("#rate-markup").value = r.markup;
     $("#rate-markup-value").textContent = `${r.markup}%`;
+    $("#rate-energy-on").checked = r.chargeEnergy !== false;
+    updateEnergyFields();
   }
 
   async function loadRates() {
@@ -578,6 +620,8 @@
   // Salva gramas, horas e "mostrar valor" de todas as peças listadas na aba Custos e margem.
   $("#save-pieces").addEventListener("click", async () => {
     if (!currentAdmin) return toast("Entre com uma conta administradora.");
+    // Os custos da tela são salvos junto, para o valor bater com o que aparece na lista.
+    if (!await saveRatesFromForm()) return;
     const rows = [...document.querySelectorAll("#piece-costs .piece-row[data-id]")];
     const changes = new Map();
     for (const row of rows) {
@@ -591,7 +635,7 @@
         return toast(`Confira gramas e horas de "${pieceName}".`);
       }
       if (showPrice && !(rates && priceFor(grams, hours, rates))) {
-        return toast(`Para mostrar o valor de "${pieceName}", informe gramas e horas e salve os custos.`);
+        return toast(`Para mostrar o valor de "${pieceName}", informe gramas e horas.`);
       }
       changes.set(row.dataset.id, { grams, hours, showPrice });
     }
@@ -612,20 +656,15 @@
 
   $("#rates-form").addEventListener("submit", event => event.preventDefault());
   $("#rate-markup").addEventListener("input", () => { $("#rate-markup-value").textContent = `${$("#rate-markup").value}%`; });
+  document.querySelectorAll("#rates-form input").forEach(input => {
+    input.addEventListener("input", refreshLivePrices);
+    input.addEventListener("change", refreshLivePrices);
+  });
 
   // Salva os custos e recalcula o preço de todos os modelos com a nova margem.
   $("#save-rates").addEventListener("click", async () => {
     if (!currentAdmin) return toast("Entre com uma conta administradora.");
-    const next = {
-      spool: Number($("#rate-spool").value), watts: Number($("#rate-watts").value), kwh: Number($("#rate-kwh").value),
-      machine: Number($("#rate-machine").value), labor: Number($("#rate-labor").value), waste: Number($("#rate-waste").value),
-      markup: Number($("#rate-markup").value),
-    };
-    const valid = Object.values(next).every(Number.isFinite) && next.spool >= 0 && next.watts >= 0 && next.kwh >= 0 && next.machine >= 0 && next.labor >= 0 && next.waste >= 0 && next.waste < 90 && next.markup >= 0 && next.markup <= 1000;
-    if (!valid) return toast("Confira os custos. A perda deve ficar abaixo de 90% e a margem entre 0% e 1000%.");
-    const { error } = await db.from("precificador3d_custos").upsert({ id: "padrao", data: next });
-    if (error) return toast("Não foi possível salvar os custos.");
-    rates = next;
+    if (!await saveRatesFromForm()) return;
     applyPrices();
     if (products.length && !(await persistCatalog(products))) return;
     renderPieceCosts();
