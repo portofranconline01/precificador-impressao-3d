@@ -845,3 +845,60 @@ footer .footer-wa { color: var(--accent); }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-quote { letter-spacing: .02em; font-size: 10px; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== TESTE 4: formato de cenas em tela cheia (quadros de canto, cartão de vidro, contador de sequência) ===== */
+.mono-label { display: inline-block; font: 600 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.scene { position: relative; overflow: hidden; }
+.scene::before, .scene::after { content: ""; position: absolute; width: 26px; height: 26px; border: 0 solid var(--accent); pointer-events: none; z-index: 3; }
+.scene::before { top: 18px; left: 4vw; border-top-width: 2px; border-left-width: 2px; }
+.scene::after { bottom: 18px; right: 4vw; border-bottom-width: 2px; border-right-width: 2px; }
+.seq { position: absolute; right: 5vw; bottom: 22px; z-index: 3; font: 500 11px var(--mono); letter-spacing: .22em; color: #8d8f98; }
+.seq-hero { position: absolute; }
+.scene-bg { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; object-fit: cover; z-index: 0; opacity: .6; will-change: transform; }
+.scene-feature { min-height: 100vh; display: flex; align-items: flex-end; padding: 0 5vw 13vh; }
+.scene-feature::after { z-index: 2; }
+.scene-feature::before { z-index: 3; }
+.scene-feature { background: linear-gradient(to top, #07080a 4%, #07080a99 42%, #07080a33 100%); }
+.scene-copy { position: relative; z-index: 2; max-width: 720px; }
+.scene-copy h2 { font: 800 clamp(56px, 8vw, 128px)/.92 var(--display); letter-spacing: -.04em; color: #fff; margin: 0 0 22px; }
+.scene-copy h2 em { color: var(--accent); font-style: normal; }
+.scene-text { color: #b9bbc3; font: 400 15px/1.7 var(--mono); max-width: 420px; margin: 0 0 28px; }
+.scene-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.scene-glass { position: absolute; z-index: 2; top: 120px; right: 5vw; min-width: 230px; padding: 18px 22px; background: rgba(15,16,18,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); }
+.feature-card strong { display: block; font: 700 clamp(26px, 2.6vw, 38px) var(--mono); color: var(--accent); margin-top: 6px; }
+.feature-card .mono-label { margin: 0; color: #c9cad0; }
+
+/* categorias em cena */
+.scene-cats { min-height: 100vh; }
+
+/* como funciona: quadro à esquerda, texto à direita */
+.about { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; min-height: 100vh; }
+.about .frame { grid-column: 1; grid-row: 1 / span 3; position: relative; aspect-ratio: 4 / 5; border: 1px solid rgba(255,200,58,.45); display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #2a1a12 0, #0f1012 70%); }
+.frame-mark { font: 800 clamp(96px, 14vw, 180px)/1 var(--display); color: var(--accent); letter-spacing: -.04em; }
+.frame-mark i { font-style: normal; color: #fff; }
+.frame small { font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #8d8f98; }
+.about .how-head, .about .steps, .about .cta-band { grid-column: 2; }
+.about .how-head { margin: 0; }
+.about .how-head h2 { margin-bottom: 26px; }
+.about .steps { margin: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
+.about .step { padding: 22px 0; display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; align-items: baseline; }
+.about .step-num { grid-row: 1 / span 2; }
+.about .step h3 { margin: 0; }
+.about .step p { margin: 6px 0 0; }
+.about .cta-band { margin-top: 36px; }
+.about-orbit { display: none; }
+@media (max-width: 900px) {
+  .about { grid-template-columns: 1fr; gap: 36px; min-height: 0; }
+  .about .frame, .about .how-head, .about .steps, .about .cta-band { grid-column: 1; grid-row: auto; }
+  .about .frame { aspect-ratio: 16 / 10; }
+  .scene-glass { top: 96px; right: 4vw; left: auto; min-width: 0; padding: 12px 14px; }
+  .scene-glass strong { font-size: 20px; }
+  .scene-feature { padding-bottom: 12vh; }
+}
+@media (max-width: 620px) {
+  .scene-copy h2 { font-size: clamp(48px, 15vw, 72px); }
+  .scene-glass { top: 84px; }
+  .scene::before, .scene::after { width: 18px; height: 18px; }
+  .scene::before { top: 12px; left: 3vw; }
+  .scene::after { bottom: 12px; right: 3vw; }
+}

@@ -21,6 +21,7 @@
   let view = [];
   let shown = 0;
   let activeCategory = "";
+  let featuredItem = null;
   let currentAdmin = null;
   let editId = null;
   let rates = null; // custos internos: visíveis somente para o administrador
@@ -258,7 +259,25 @@
       return;
     }
     loadMore();
+    renderFeature();
   }
+
+  // Cena de destaque: usa a primeira peça com foto cadastrada.
+  function renderFeature() {
+    const item = products.find(p => productImages(p).length);
+    const bg = $("#feature-bg");
+    const open = $("#feature-open");
+    if (!item) { bg.hidden = true; open.hidden = true; return; }
+    featuredItem = item;
+    bg.src = productImages(item)[0];
+    bg.alt = item.name;
+    bg.hidden = false;
+    $("#feature-name").textContent = item.name;
+    const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
+    $("#feature-price").textContent = showsPrice ? money(item.price) : "Sob orçamento";
+    open.hidden = false;
+  }
+  $("#feature-open").addEventListener("click", () => { if (featuredItem) openProductView(featuredItem); });
 
   function fillProductForm(item) {
     editId = item.id;

@@ -86,8 +86,15 @@
     });
     // Parallax das camadas de fundo da seção "Sobre".
     gsap.to(".about-orbit", { yPercent: -35, ease: "none", scrollTrigger: { trigger: ".about", start: "top bottom", end: "bottom top", scrub: true } });
-    // Faixa de palavras em movimento contínuo.
-    gsap.to(".marquee-track", { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
+    // Cena de destaque: a foto sobe devagar enquanto a cena passa (formato de cenas em tela cheia).
+    gsap.to(".scene-bg", { yPercent: -12, ease: "none", scrollTrigger: { trigger: ".scene-feature", start: "top bottom", end: "bottom top", scrub: true } });
+    // Textos e cartões de vidro de cada cena entram ao aparecer.
+    gsap.utils.toArray(".scene-copy, .scene-glass").forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 50, filter: "blur(8px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", clearProps: "filter",
+          scrollTrigger: { trigger: el, start: "top 85%" } });
+    });
     // Fundo em grade desce conforme a página rola: sensação de profundidade.
     gsap.to(".bg-grid span", { y: -120, ease: "none", scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: true } });
   }
