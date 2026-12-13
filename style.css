@@ -1099,3 +1099,5 @@ footer .brand-symbol { background: var(--lemon); color: var(--ink); }
 .about .how-head h2, .about .how-head h2 em { color: var(--ink); }
 .about .how-head h2 em { color: #fff; }
 .cat-tile:hover strong, .cat-tile:focus-visible strong { color: inherit; }
+.catalog-toolbar select, .searchbox input { color: var(--ink); background-color: #fff; }
+.searchbox input::placeholder { color: #6b6785; }
