@@ -9,6 +9,12 @@
   // Orçamentos vão direto para o WhatsApp comercial.
   const WHATSAPP = "5599981150506";
   const quoteLink = name => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero um orçamento do modelo: ${name}`)}`;
+  // Lista de fotos do modelo (a primeira é a capa); aceita modelos antigos que só têm "image".
+  const productImages = item => {
+    const list = Array.isArray(item?.images) ? item.images : [];
+    const all = [...list, item?.image].map(u => (typeof u === "string" ? u : "")).filter(Boolean);
+    return [...new Set(all)].filter(u => /^https?:/i.test(u)).slice(0, 8);
+  };
   const safeUrl = value => { try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; } catch { return ""; } };
 
   let products = [];
@@ -100,7 +106,8 @@
     const imageWrap = document.createElement("div");
     imageWrap.className = "product-image";
     const placeholder = () => { const p = document.createElement("div"); p.className = "product-placeholder"; p.textContent = "◇"; return p; };
-    const image = safeUrl(item.image);
+    const photos = productImages(item);
+    const image = photos[0] || "";
     if (image) {
       const img = document.createElement("img");
       img.src = image;
@@ -117,6 +124,26 @@
       badge.textContent = item.category;
       imageWrap.append(badge);
     }
+    // Selos de mídia: quantidade de fotos e visualização 360°.
+    const badges = document.createElement("div");
+    badges.className = "product-badges";
+    if (safeUrl(item.model3d || "")) badges.insertAdjacentHTML("beforeend", '<span class="badge-360">360°</span>');
+    if (photos.length > 1) badges.insertAdjacentHTML("beforeend", `<span class="badge-photos">${photos.length} fotos</span>`);
+    if (badges.childElementCount) imageWrap.append(badges);
+    const zoomHint = document.createElement("span");
+    zoomHint.className = "product-zoom";
+    zoomHint.textContent = "Ver detalhes";
+    imageWrap.append(zoomHint);
+    // Clique na foto ou no nome abre a janela com fotos ampliadas e visualização 3D.
+    const openView = event => {
+      if (event.target.closest(".product-edit, .product-delete")) return;
+      openProductView(item);
+    };
+    imageWrap.addEventListener("click", openView);
+    imageWrap.tabIndex = 0;
+    imageWrap.setAttribute("role", "button");
+    imageWrap.setAttribute("aria-label", `Ver detalhes de ${item.name}`);
+    imageWrap.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openView(event); } });
     if (currentAdmin) {
       const edit = document.createElement("button");
       edit.className = "product-edit";
@@ -140,6 +167,7 @@
     info.className = "product-info";
     const title = document.createElement("h3");
     title.textContent = item.name;
+    title.addEventListener("click", () => openProductView(item));
     const desc = document.createElement("p");
     desc.textContent = item.description || "Modelo produzido em impressão 3D.";
     const meta = document.createElement("div");
@@ -170,6 +198,18 @@
     info.append(title, desc, meta, quote);
     card.append(imageWrap, info);
     return card;
+  }
+
+  // Abre a janela de detalhes (product-view.js). Sem ela, abre a foto em nova aba.
+  function openProductView(item) {
+    const photos = productImages(item);
+    const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
+    const data = {
+      name: item.name, description: item.description || "", category: item.category || "",
+      photos, model3d: safeUrl(item.model3d || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
+    };
+    if (window.P3DView) window.P3DView.open(data);
+    else if (photos[0]) window.open(photos[0], "_blank", "noopener");
   }
 
   // Rolagem infinita: os modelos entram em blocos conforme a pessoa desce a página.
@@ -226,8 +266,11 @@
     $("#product-name").value = item.name || "";
     $("#product-description").value = item.description || "";
     $("#product-category").value = item.category || "";
-    $("#product-image").value = item.image || "";
+    $("#product-image").value = "";
+    formImages = productImages(item).slice(0, MAX_PHOTOS);
+    formModel = safeUrl(item.model3d || "");
     updateCoverPreview();
+    updateModelField();
     $("#product-source").value = item.source || "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
@@ -251,12 +294,90 @@
   const COVER_BUCKET = "modelos";
   const COVER_MAX = 1400;
 
+  // Fotos do modelo no formulário: a primeira é a capa.
+  const MAX_PHOTOS = 8;
+  let formImages = [];
+  let formModel = "";
+
   function updateCoverPreview() {
-    const url = safeUrl($("#product-image").value.trim());
-    const img = $("#product-image-preview");
-    img.hidden = !url;
-    $("#product-image-empty").hidden = !!url;
-    if (url) img.src = url; else img.removeAttribute("src");
+    const list = $("#photo-list");
+    list.replaceChildren();
+    if (!formImages.length) {
+      const empty = document.createElement("div");
+      empty.className = "photo-empty";
+      empty.textContent = "Sem fotos";
+      list.append(empty);
+    }
+    formImages.forEach((url, i) => {
+      const item = document.createElement("div");
+      item.className = "photo-item";
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = `Foto ${i + 1}`;
+      item.append(img);
+      if (i === 0) {
+        const badge = document.createElement("span");
+        badge.className = "photo-badge";
+        badge.textContent = "Capa";
+        item.append(badge);
+      } else {
+        const cover = document.createElement("button");
+        cover.type = "button";
+        cover.className = "photo-cover";
+        cover.textContent = "Usar como capa";
+        cover.addEventListener("click", () => { formImages.unshift(formImages.splice(i, 1)[0]); updateCoverPreview(); });
+        item.append(cover);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "photo-remove";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remover foto ${i + 1}`);
+      remove.addEventListener("click", () => { formImages.splice(i, 1); updateCoverPreview(); });
+      item.append(remove);
+      list.append(item);
+    });
+  }
+
+  function addImageUrl(raw) {
+    const url = safeUrl((raw || "").trim());
+    if (!url) return false;
+    if (formImages.length >= MAX_PHOTOS) { toast(`Limite de ${MAX_PHOTOS} fotos por modelo.`); return false; }
+    if (!formImages.includes(url)) formImages.push(url);
+    updateCoverPreview();
+    return true;
+  }
+
+  function updateModelField() {
+    const name = formModel ? decodeURIComponent(formModel.split("/").pop()).replace(/^\d+-[a-z0-9]+-/, "") : "";
+    $("#product-model-name").textContent = name ? `Arquivo: ${name}` : "Nenhum arquivo";
+    $("#product-model-remove").hidden = !formModel;
+  }
+
+  const MODEL_TYPES = { stl: "model/stl", glb: "model/gltf-binary", "3mf": "model/3mf" };
+  async function uploadModel(file) {
+    if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar o arquivo 3D.");
+    if (!file) return;
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (!MODEL_TYPES[ext]) return toast("Envie um arquivo STL, GLB ou 3MF.");
+    if (file.size > 50 * 1024 * 1024) return toast("O arquivo 3D passa de 50 MB.");
+    const button = $("#model-button");
+    button.classList.add("is-busy");
+    $("#product-model-name").textContent = "Enviando arquivo 3D…";
+    try {
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-60);
+      const path = `modelos3d/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+      const { error } = await db.storage.from(COVER_BUCKET).upload(path, file, { contentType: MODEL_TYPES[ext], cacheControl: "31536000", upsert: false });
+      if (error) throw error;
+      formModel = db.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl;
+      toast("Arquivo 3D enviado. Clique em publicar ou salvar para aplicar.");
+    } catch (error) {
+      toast("Não foi possível enviar o arquivo 3D: " + (error?.message || "erro desconhecido"));
+    } finally {
+      button.classList.remove("is-busy");
+      $("#product-model-file").value = "";
+      updateModelField();
+    }
   }
 
   // Reduz fotos grandes para no máximo 1400 px e converte para WEBP (ou JPG), deixando a vitrine leve.
@@ -301,43 +422,47 @@
     return { blob, ext: "jpg", type: "image/jpeg" };
   }
 
-  async function uploadCover(file) {
+  async function uploadOnePhoto(file) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type) && !isHeic(file)) throw new Error(`${file.name}: formato não aceito`);
+    if (file.size > 25 * 1024 * 1024) throw new Error(`${file.name}: passa de 25 MB`);
+    const { blob, ext, type } = await shrinkImage(file);
+    if (!blob) throw new Error("não foi possível ler a imagem");
+    if (blob.size > 5 * 1024 * 1024) throw new Error("a foto ficou maior que 5 MB mesmo reduzida");
+    const path = `capas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await db.storage.from(COVER_BUCKET).upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
+    if (error) throw error;
+    return db.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  async function uploadCover(fileList) {
     const status = $("#product-image-status");
     const button = $(".cover-button");
-    if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar a capa.");
-    if (!file) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type) && !isHeic(file)) return toast("Envie uma imagem JPG, PNG, WEBP, GIF ou HEIC.");
-    if (file.size > 25 * 1024 * 1024) return toast("A foto passa de 25 MB. Escolha uma menor.");
+    if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar fotos.");
+    const files = [...(fileList || [])].slice(0, Math.max(0, MAX_PHOTOS - formImages.length));
+    if (!files.length) return toast(formImages.length >= MAX_PHOTOS ? `Limite de ${MAX_PHOTOS} fotos por modelo.` : "Nenhuma foto escolhida.");
     button.classList.add("is-busy");
-    status.textContent = "Preparando a foto…";
-    try {
-      const { blob, ext, type } = await shrinkImage(file);
-      if (!blob) throw new Error("não foi possível ler a imagem");
-      if (blob.size > 5 * 1024 * 1024) throw new Error("a foto ficou maior que 5 MB mesmo reduzida");
-      status.textContent = "Enviando…";
-      const path = `capas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await db.storage.from(COVER_BUCKET).upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
-      if (error) throw error;
-      const { data } = db.storage.from(COVER_BUCKET).getPublicUrl(path);
-      $("#product-image").value = data.publicUrl;
-      updateCoverPreview();
-      status.textContent = "Capa enviada. Clique em publicar ou salvar para aplicar no modelo.";
-      toast("Capa enviada.");
-    } catch (error) {
-      status.textContent = "Falha no envio: " + (error?.message || "erro desconhecido");
-      toast("Não foi possível enviar a capa.");
-    } finally {
-      button.classList.remove("is-busy");
-      $("#product-image-file").value = "";
+    const failed = [];
+    for (const [i, file] of files.entries()) {
+      status.textContent = `Enviando foto ${i + 1} de ${files.length}…`;
+      try { addImageUrl(await uploadOnePhoto(file)); } catch (error) { failed.push(error?.message || file.name); }
     }
+    button.classList.remove("is-busy");
+    $("#product-image-file").value = "";
+    status.textContent = failed.length
+      ? `Algumas fotos falharam: ${failed.join("; ")}.`
+      : "Fotos enviadas. Clique em publicar ou salvar para aplicar no modelo.";
+    if (!failed.length) toast(files.length > 1 ? "Fotos enviadas." : "Foto enviada.");
   }
 
   function resetProductForm() {
     editId = null;
     $("#product-form").reset();
     updateSourceLink();
+    formImages = [];
+    formModel = "";
     updateCoverPreview();
-    $("#product-image-status").textContent = "JPG, PNG, WEBP ou HEIC. A foto é reduzida antes de enviar.";
+    updateModelField();
+    $("#product-image-status").textContent = "JPG, PNG, WEBP ou HEIC. Pode escolher várias de uma vez ou arrastar para cá.";
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
     updatePreview();
@@ -550,13 +675,16 @@
     const name = $("#product-name").value.trim();
     const description = $("#product-description").value.trim();
     const category = $("#product-category").value.trim();
+    // Um link colado e não adicionado entra como foto ao salvar.
     const rawImage = $("#product-image").value.trim();
-    const image = safeUrl(rawImage);
+    if (rawImage && !addImageUrl(rawImage)) return toast("O link da imagem precisa ser HTTPS ou HTTP válido.");
+    $("#product-image").value = "";
+    const images = [...formImages];
+    const image = images[0] || "";
     const rawSource = $("#product-source").value.trim();
     const source = safeUrl(rawSource);
     if (rawSource && !source) return toast("O link da página original precisa ser HTTPS ou HTTP válido.");
     if (!name) return toast("Informe o nome do modelo.");
-    if (rawImage && !image) return toast("A imagem precisa usar um endereço HTTPS ou HTTP válido.");
     // Gramas, horas e valor ficam na aba Custos e margem; aqui só se escolhe se o valor aparece.
     const previous = editId ? products.find(p => p.id === editId) : null;
     const showPrice = $("#product-show-price").checked;
@@ -571,7 +699,7 @@
     const calc = rates && grams && hours ? priceFor(grams, hours, rates) : null;
     if (showPrice && !calc) return toast("Para mostrar o valor, informe gramas e horas da peça.");
     const base = {
-      id: editId || crypto.randomUUID(), name, description, category, image, source,
+      id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
       grams, hours, price: calc ? calc.price : null, showPrice,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };
@@ -617,8 +745,14 @@
   });
 
   $("#product-source").addEventListener("input", updateSourceLink);
-  $("#product-image").addEventListener("input", updateCoverPreview);
-  $("#product-image-file").addEventListener("change", event => uploadCover(event.target.files[0]));
+  $("#photo-add-link").addEventListener("click", () => {
+    if (addImageUrl($("#product-image").value)) $("#product-image").value = "";
+    else if ($("#product-image").value.trim()) toast("Cole um link de imagem válido (HTTPS ou HTTP).");
+  });
+  $("#product-image").addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); $("#photo-add-link").click(); } });
+  $("#product-image-file").addEventListener("change", event => uploadCover(event.target.files));
+  $("#product-model-file").addEventListener("change", event => uploadModel(event.target.files[0]));
+  $("#product-model-remove").addEventListener("click", () => { formModel = ""; updateModelField(); });
   // Também aceita arrastar a foto para o quadro da capa.
   const coverBox = $(".cover-box");
   coverBox.addEventListener("dragover", event => { event.preventDefault(); coverBox.classList.add("is-dragging"); });
@@ -626,7 +760,7 @@
   coverBox.addEventListener("drop", event => {
     event.preventDefault();
     coverBox.classList.remove("is-dragging");
-    uploadCover(event.dataTransfer.files[0]);
+    uploadCover(event.dataTransfer.files);
   });
   $("#piece-filter").addEventListener("input", renderPieceCosts);
   $("#product-grams").addEventListener("input", updatePreview);

@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=17">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -19,14 +20,17 @@
   </div>
   <div class="bg-grid" aria-hidden="true"><span></span></div>
 
+  <div class="announce"><span>Impressão 3D sob encomenda</span><i>•</i><span>Orçamento grátis pelo WhatsApp</span><i>•</i><span>Cores e tamanhos personalizados</span></div>
+
   <header class="topbar">
     <button class="brand brand-button" id="open-admin" type="button" aria-label="Área administrativa da Porto Franco Online" title="Área administrativa">
       <span class="brand-symbol">PF<span>·</span></span>
       <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
     </button>
     <nav>
+      <a href="#categorias">Categorias</a>
       <a href="#colecao">Modelos</a>
-      <a href="#sobre">Sobre</a>
+      <a href="#sobre">Como funciona</a>
       <a class="button button-red nav-cta" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Orçamento</a>
     </nav>
   </header>
@@ -149,12 +153,27 @@
   </main>
 
   <footer>
-    <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
-      <span class="brand-symbol">PF<span>·</span></span>
-      <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
-    </button>
-    <span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span>
-    <span class="contact-strip"><a href="https://wa.me/5599981150506" target="_blank" rel="noopener">(99) 98115-0506</a><a href="https://wa.me/5599982144355" target="_blank" rel="noopener">(99) 98214-4355</a></span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <button class="brand brand-button" id="open-admin-footer" type="button" aria-label="Área administrativa" title="Área administrativa">
+          <span class="brand-symbol">PF<span>·</span></span>
+          <span class="brand-name">PORTO FRANCO ONLINE<small>PEÇAS EM IMPRESSÃO 3D</small></span>
+        </button>
+        <p>Peças decorativas, personagens, lembranças e itens sob medida, impressos em 3D camada a camada.</p>
+      </div>
+      <nav class="footer-col" aria-label="Rodapé">
+        <strong>Navegação</strong>
+        <a href="#categorias">Categorias</a>
+        <a href="#colecao">Modelos</a>
+        <a href="#sobre">Como funciona</a>
+      </nav>
+      <div class="footer-col">
+        <strong>Atendimento</strong>
+        <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98115-0506</a>
+        <a href="https://wa.me/5599982144355?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%203D." target="_blank" rel="noopener">WhatsApp (99) 98214-4355</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><span class="footer-copy">© <span id="year"></span> PORTO FRANCO ONLINE</span><span class="footer-copy">Feito em impressão 3D</span></div>
   </footer>
 
   <dialog id="admin-dialog">
@@ -187,15 +206,27 @@
             <label>Descrição<input id="product-description" maxlength="240" placeholder="Material, uso ou detalhe"></label>
             <label>Categoria<input id="product-category" maxlength="50" placeholder="Ex.: decorativo, festas"></label>
             <div class="cover-field">
-              <span class="cover-title">Capa do modelo</span>
+              <span class="cover-title">Fotos do modelo <small class="muted">a primeira é a capa · até 8 fotos</small></span>
               <div class="cover-box">
-                <div class="cover-thumb"><img id="product-image-preview" alt="Prévia da capa" hidden><span id="product-image-empty">Sem capa</span></div>
+                <div class="photo-list" id="photo-list"></div>
                 <div class="cover-actions">
-                  <label class="button button-outline cover-button">Enviar foto da capa ⬆<input id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden></label>
-                  <small id="product-image-status" class="muted">JPG, PNG, WEBP ou HEIC. A foto é reduzida antes de enviar.</small>
-                  <label class="cover-link">Ou cole o link da imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label>
+                  <label class="button button-outline cover-button">Enviar fotos ⬆<input id="product-image-file" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden></label>
+                  <small id="product-image-status" class="muted">JPG, PNG, WEBP ou HEIC. Pode escolher várias de uma vez ou arrastar para cá.</small>
+                  <div class="cover-link-row">
+                    <label class="cover-link">Ou cole o link de uma imagem<input id="product-image" type="url" placeholder="https://..." aria-label="Link público da imagem"></label>
+                    <button type="button" class="button button-outline button-small" id="photo-add-link">Adicionar</button>
+                  </div>
                 </div>
               </div>
+            </div>
+            <div class="cover-field">
+              <span class="cover-title">Arquivo 3D para girar em 360° <small class="muted">opcional · STL, GLB ou 3MF · até 50 MB</small></span>
+              <div class="model-box">
+                <label class="button button-outline cover-button" id="model-button">Enviar arquivo 3D ⬆<input id="product-model-file" type="file" accept=".stl,.glb,.3mf" hidden></label>
+                <span id="product-model-name" class="muted">Nenhum arquivo</span>
+                <button type="button" class="link-button" id="product-model-remove" hidden>Remover</button>
+              </div>
+              <small class="muted model-warning">O arquivo 3D fica público e pode ser baixado. Envie só modelos seus ou com licença que permita compartilhar.</small>
             </div>
             <label>Página original do modelo (uso interno)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
             <a id="product-source-open" class="product-source" href="#" target="_blank" rel="noopener" hidden>Abrir página do modelo ↗</a>
@@ -264,7 +295,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="config.js?v=3"></script>
   <script src="motion.js?v=7"></script>
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
   <script type="module" src="hero3d.js?v=18"></script>
+  <script type="module" src="product-view.js?v=2"></script>
 </body>
 </html>
