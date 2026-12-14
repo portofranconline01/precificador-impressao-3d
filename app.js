@@ -53,23 +53,24 @@
 
   // A vitrine pública recebe só o que o cliente pode ver. Link de origem, gramas e horas ficam na tabela privada,
   // e o preço só vai para a vitrine quando o admin marca "Mostrar valor na vitrine".
-  const publicItem = ({ source, grams, hours, showPrice, price, ...rest }) =>
+  const publicItem = ({ source, grams, hours, showPrice, manualPrice, price, ...rest }) =>
     ({ ...rest, price: showPrice && Number.isFinite(price) ? price : null });
   // Ao ler a vitrine, descarta qualquer dado interno que tenha ficado salvo nela por versões antigas.
-  const withoutSource = ({ source, grams, hours, showPrice, ...rest }) => rest;
+  const withoutSource = ({ source, grams, hours, showPrice, manualPrice, ...rest }) => rest;
 
-  const internalRow = p => ({ id: p.id, url: p.source || null, grams: p.grams ?? null, hours: p.hours ?? null, show_price: !!p.showPrice });
-  const internalEmpty = row => !row.url && row.grams === null && row.hours === null && !row.show_price;
+  const internalRow = p => ({ id: p.id, url: p.source || null, grams: p.grams ?? null, hours: p.hours ?? null, show_price: !!p.showPrice, manual_price: Number.isFinite(p.manualPrice) ? p.manualPrice : null });
+  const internalEmpty = row => !row.url && row.grams === null && row.hours === null && !row.show_price && row.manual_price === null;
 
   async function loadSources() {
-    const { data, error } = await db.from("precificador3d_fontes").select("id,url,grams,hours,show_price");
+    const { data, error } = await db.from("precificador3d_fontes").select("id,url,grams,hours,show_price,manual_price");
     if (error) return;
     const map = Object.fromEntries((data || []).map(row => [row.id, row]));
     products = products.map(p => {
       const row = map[p.id] || {};
       const grams = row.grams === null || row.grams === undefined ? null : Number(row.grams);
       const hours = row.hours === null || row.hours === undefined ? null : Number(row.hours);
-      return { ...p, source: row.url || "", grams, hours, showPrice: !!row.show_price };
+      const manualPrice = row.manual_price === null || row.manual_price === undefined ? null : Number(row.manual_price);
+      return { ...p, source: row.url || "", grams, hours, showPrice: !!row.show_price, manualPrice };
     });
   }
 
@@ -77,7 +78,7 @@
   function applyPrices() {
     products = products.map(p => {
       const calc = rates && p.grams && p.hours ? priceFor(p.grams, p.hours, rates) : null;
-      return { ...p, price: calc ? calc.price : null };
+      return { ...p, price: Number.isFinite(p.manualPrice) ? p.manualPrice : (calc ? calc.price : null) };
     });
   }
 
@@ -576,7 +577,7 @@
     box.replaceChildren();
     const head = document.createElement("div");
     head.className = "piece-row is-head";
-    ["Peça", "Gramas", "Horas", "Valor", "Mostrar"].forEach(t => { const s = document.createElement("span"); s.textContent = t; head.append(s); });
+    ["Peça", "Gramas", "Horas", "Valor manual", "Valor", "Mostrar"].forEach(t => { const s = document.createElement("span"); s.textContent = t; head.append(s); });
     box.append(head);
     if (!list.length) {
       const empty = document.createElement("p");
@@ -599,6 +600,10 @@
       const hours = Object.assign(document.createElement("input"), { type: "number", min: ".01", step: ".01", value: p.hours ?? "", placeholder: "h" });
       hours.dataset.field = "hours";
       hours.setAttribute("aria-label", `Horas de ${p.name}`);
+      const manual = Object.assign(document.createElement("input"), { type: "number", min: "1", step: "0.01", value: p.manualPrice ?? "", placeholder: "R$ fixo" });
+      manual.dataset.field = "manual";
+      manual.setAttribute("aria-label", `Valor manual de ${p.name}`);
+      manual.title = "Opcional: se preencher, este valor substitui o calculado";
       const out = document.createElement("output");
       const show = Object.assign(document.createElement("input"), { type: "checkbox", checked: !!p.showPrice });
       show.dataset.field = "show";
@@ -607,15 +612,23 @@
       showLabel.title = "Mostrar valor na vitrine";
       const update = () => {
         const calc = priceFor(Number(grams.value), Number(hours.value), liveRates());
+        const manualVal = manual.value === "" ? null : Number(manual.value);
+        if (Number.isFinite(manualVal) && manualVal > 0) {
+          out.textContent = money(manualVal);
+          out.title = "Valor manual (substitui o calculado)";
+          out.classList.remove("is-empty");
+          return;
+        }
         out.textContent = calc ? money(calc.price) : "Sem valor";
         out.title = calc ? `Material ${money(calc.material)} · Energia ${money(calc.energy)} · Máquina ${money(calc.machine)} · Custo ${money(calc.cost)}` : "Informe gramas e horas";
         out.classList.toggle("is-empty", !calc);
       };
       grams.addEventListener("input", update);
       hours.addEventListener("input", update);
+      manual.addEventListener("input", update);
       row.addEventListener("recalc", update);
       update();
-      row.append(name, grams, hours, out, showLabel);
+      row.append(name, grams, hours, manual, out, showLabel);
       box.append(row);
     });
   }
@@ -868,20 +881,23 @@
       const hours = h === "" ? null : Number(h);
       const showPrice = field("show").checked;
       const pieceName = row.querySelector(".piece-name").textContent;
+      const mv = field("manual").value;
+      const manualPrice = mv === "" ? null : Number(mv);
+      if (manualPrice !== null && !(manualPrice > 0 && manualPrice < 10000000)) return toast(`Confira o valor manual de "${pieceName}".`);
       if ((grams !== null && !(grams > 0 && grams < 100000)) || (hours !== null && !(hours > 0 && hours < 10000))) {
         return toast(`Confira gramas e horas de "${pieceName}".`);
       }
-      if (showPrice && !(rates && priceFor(grams, hours, rates))) {
+      if (showPrice && manualPrice === null && !(rates && priceFor(grams, hours, rates))) {
         return toast(`Para mostrar o valor de "${pieceName}", informe gramas e horas.`);
       }
-      changes.set(row.dataset.id, { grams, hours, showPrice });
+      changes.set(row.dataset.id, { grams, hours, showPrice, manualPrice });
     }
     const touched = [];
     products = products.map(p => {
       const c = changes.get(p.id);
       if (!c) return p;
       const calc = rates && c.grams && c.hours ? priceFor(c.grams, c.hours, rates) : null;
-      const next = { ...p, ...c, price: calc ? calc.price : null };
+      const next = { ...p, ...c, price: Number.isFinite(c.manualPrice) ? c.manualPrice : (calc ? calc.price : null) };
       touched.push(next);
       return next;
     });
