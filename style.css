@@ -1470,3 +1470,26 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .product-card:hover .product-zoom, .product-image:focus-visible .product-zoom { opacity: 1 !important; }
 .product-cart { opacity: 1 !important; visibility: visible !important; }
 @media (hover: none) { .product-zoom { display: none; } }
+
+/* Compra: botão Comprar, estoque, quantidade e total da sacola */
+.product-buy { margin-top: 8px; width: 100%; padding: 10px 14px; border: 0; border-radius: 999px; background: var(--rh-primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.product-buy[hidden] { display: none; }
+.product-stock { display: block; font-size: 12px; color: var(--rh-muted); }
+.pv-buy { display: grid; gap: 10px; margin-top: 14px; }
+.pv-buy[hidden] { display: none; }
+.pv-stock { margin: 0; font-size: 14px; font-weight: 600; color: var(--rh-text); }
+.pv-qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pv-stepper { display: inline-flex; align-items: center; border: 1px solid #e7dcd6; border-radius: 999px; overflow: hidden; }
+.pv-stepper button { width: 38px; height: 38px; border: 0; background: #fff; font-size: 18px; cursor: pointer; }
+.pv-stepper button:disabled { opacity: .35; cursor: default; }
+.pv-count { min-width: 36px; text-align: center; font-weight: 700; }
+.pv-order-note { margin: 0; font-size: 13px; color: var(--rh-muted); }
+.pv-order-note[hidden] { display: none; }
+.pv-add { padding: 12px 18px; border: 0; border-radius: 999px; background: var(--rh-primary); color: #fff; font-weight: 600; cursor: pointer; }
+.ui-cart-item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; }
+.ui-cart-split { display: block; font-size: 12px; color: var(--rh-muted); }
+.ui-cart-qty { display: inline-flex; align-items: center; gap: 6px; }
+.ui-cart-qty button { width: 28px; height: 28px; border: 1px solid #e7dcd6; border-radius: 50%; background: #fff; cursor: pointer; }
+.ui-cart-qty button:disabled { opacity: .35; cursor: default; }
+.ui-cart-total { margin: 12px 0 4px; font-weight: 700; }
+.ui-cart-total[hidden] { display: none; }

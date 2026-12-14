@@ -208,19 +208,30 @@
       process.className = "product-process";
       process.textContent = currentAdmin && item.grams && item.hours ? `${numberPt(item.grams, 0)} g · ${numberPt(item.hours, 1)} h` : "";
       meta.append(label, process);
+      const stockLine = document.createElement("span");
+      stockLine.className = "product-stock";
+      stockLine.textContent = Number.isInteger(item.stock) && item.stock > 0 ? `Em estoque: ${item.stock}` : "Sob encomenda";
+      meta.append(stockLine);
     } else {
       const label = document.createElement("span");
       label.className = "product-onrequest";
       label.textContent = "Sob orçamento";
       meta.append(label);
     }
+    const buy = document.createElement("button");
+    buy.type = "button";
+    buy.className = "product-buy";
+    buy.textContent = "Comprar";
+    buy.setAttribute("aria-label", `Comprar ${item.name}`);
+    buy.addEventListener("click", () => openProductView(item));
+    buy.hidden = !(Number.isFinite(item.price) && (!currentAdmin || item.showPrice));
     const quote = document.createElement("a");
     quote.className = "product-quote";
     quote.href = quoteLink(item.name);
     quote.target = "_blank";
     quote.rel = "noopener";
     quote.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>Entrar em contato';
-    info.append(title, desc, meta, quote);
+    info.append(title, desc, meta, buy, quote);
     card.append(imageWrap, info);
     return card;
   }
@@ -230,6 +241,7 @@
     const photos = productImages(item);
     const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
     const data = {
+      id: item.id, priceValue: showsPrice ? item.price : 0, stock: Number.isInteger(item.stock) ? item.stock : null,
       name: item.name, description: item.description || "", category: item.category || "",
       photos, model3d: safeUrl(item.model3d || ""), video: safeUrl(item.video || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
     };
@@ -358,6 +370,7 @@
     updateModelField();
     $("#product-source").value = item.source || "";
     $("#product-video").value = item.video || "";
+    $("#product-stock").value = Number.isInteger(item.stock) ? item.stock : "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
     $("#product-ready").checked = !!item.readyStock;
@@ -787,6 +800,9 @@
     const rawVideo = $("#product-video").value.trim();
     const video = safeUrl(rawVideo);
     if (rawVideo && !video) return toast("Use um link de vídeo válido (https).");
+    const rawStock = $("#product-stock").value.trim();
+    const stock = rawStock === "" ? null : Number(rawStock);
+    if (stock !== null && !(Number.isInteger(stock) && stock >= 0 && stock <= 9999)) return toast("Estoque: use um número inteiro de 0 a 9999.");
     if (rawSource && !source) return toast("O link da página original precisa ser HTTPS ou HTTP válido.");
     if (!name) return toast("Informe o nome do modelo.");
     // Gramas, horas e valor ficam na aba Custos e margem; aqui só se escolhe se o valor aparece.
@@ -804,7 +820,7 @@
     if (showPrice && !calc) return toast("Para mostrar o valor, informe gramas e horas da peça.");
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
-      grams, hours, price: calc ? calc.price : null, showPrice, video,
+      grams, hours, price: calc ? calc.price : null, showPrice, video, stock,
       readyStock: $("#product-ready").checked, customizable: $("#product-custom").checked, onOffer: $("#product-offer").checked,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };

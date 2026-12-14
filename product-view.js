@@ -30,6 +30,18 @@ dialog.innerHTML = `
     <span class="pv-category"></span>
     <h2 class="pv-name"></h2>
     <div class="pv-price"></div>
+    <div class="pv-buy" hidden>
+      <p class="pv-stock"></p>
+      <div class="pv-qty"><span>Quantidade</span>
+        <div class="pv-stepper">
+          <button type="button" class="pv-minus" aria-label="Diminuir quantidade">−</button>
+          <output class="pv-count" aria-live="polite">1</output>
+          <button type="button" class="pv-plus" aria-label="Aumentar quantidade">+</button>
+        </div>
+      </div>
+      <p class="pv-order-note"></p>
+      <button type="button" class="pv-add">Adicionar à sacola</button>
+    </div>
     <p class="pv-desc"></p>
     <ul class="pv-facts">
       <li>Impresso em 3D camada a camada</li>
@@ -50,6 +62,35 @@ const canvas = $(".pv-canvas", dialog);
 const loading = $(".pv-loading", dialog);
 const hint = $(".pv-hint", dialog);
 const thumbs = $(".pv-thumbs", dialog);
+
+// ---------- Compra: quantidade, estoque e encomenda ----------
+const buy = $(".pv-buy", dialog);
+const BUY_MAX = 20;
+let buyQty = 1;
+function renderBuy() {
+  const stock = Number.isInteger(current.stock) ? current.stock : 0;
+  const ready = Math.min(buyQty, stock);
+  const order = buyQty - ready;
+  $(".pv-stock", dialog).textContent = stock > 0 ? `${stock} ${stock === 1 ? "unidade pronta" : "unidades prontas"} em estoque` : "Sob encomenda";
+  $(".pv-count", dialog).textContent = String(buyQty);
+  $(".pv-minus", dialog).disabled = buyQty <= 1;
+  $(".pv-plus", dialog).disabled = buyQty >= BUY_MAX;
+  const note = $(".pv-order-note", dialog);
+  note.hidden = order === 0 && stock > 0;
+  note.textContent = ready > 0
+    ? `${ready} pronta(s) para envio e ${order} sob encomenda.`
+    : `${order} sob encomenda: o prazo é combinado com o vendedor.`;
+}
+$(".pv-minus", dialog).addEventListener("click", () => { buyQty = Math.max(1, buyQty - 1); renderBuy(); });
+$(".pv-plus", dialog).addEventListener("click", () => { buyQty = Math.min(BUY_MAX, buyQty + 1); renderBuy(); });
+$(".pv-add", dialog).addEventListener("click", () => {
+  document.dispatchEvent(new CustomEvent("p3d:add", {
+    detail: { id: current.id, name: current.name, price: current.priceValue, stock: Number.isInteger(current.stock) ? current.stock : null, qty: buyQty },
+  }));
+  const add = $(".pv-add", dialog);
+  add.textContent = "Adicionado à sacola ✓";
+  setTimeout(() => { add.textContent = "Adicionar à sacola"; }, 1800);
+});
 
 let current = null;
 let index = 0;
@@ -306,6 +347,9 @@ function renderThumbs() {
 function open(data) {
   current = { ...data, photos: data.photos || [] };
   index = 0;
+  buyQty = 1;
+  buy.hidden = !(current.id && current.priceValue > 0);
+  if (!buy.hidden) renderBuy();
   $(".pv-category", dialog).textContent = current.category;
   $(".pv-category", dialog).hidden = !current.category;
   $(".pv-name", dialog).textContent = current.name;

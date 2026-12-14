@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=45">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -195,6 +195,7 @@
     <ul class="ui-cart-list" id="cart-list"></ul>
     <p class="ui-cart-empty" id="cart-empty">Sua sacola está vazia.</p>
     <div class="ui-drawer-foot">
+      <p class="ui-cart-total" id="cart-total" hidden></p>
       <p class="ui-cart-note">Pagamento pelo Mercado Pago. Por enquanto não há cobrança de frete.</p>
       <p class="ui-cart-msg" id="cart-msg" role="status"></p>
       <button type="button" class="rh-btn" id="cart-checkout">Pagar com Mercado Pago</button>
@@ -256,6 +257,7 @@
             </div>
             <label>Página original do modelo (uso interno)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
             <a id="product-source-open" class="product-source" href="#" target="_blank" rel="noopener" hidden>Abrir página do modelo ↗</a>
+            <label>Unidades em estoque (pronta entrega)<input id="product-stock" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="Vazio = sob encomenda" aria-label="Unidades em estoque"></label>
             <label>Vídeo da peça (opcional, vitrine)<input id="product-video" type="url" placeholder="Link do YouTube, Vimeo ou arquivo .mp4" aria-label="Link do vídeo da peça"></label>
             <div class="price-toggle">
               <label class="check-row"><input id="product-show-price" type="checkbox"> Mostrar valor na vitrine</label>
@@ -325,8 +327,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=3"></script>
-  <script src="vitrine-ui.js?v=4"></script>
-  <script src="app.js?v=29"></script>
-  <script type="module" src="product-view.js?v=5"></script>
+  <script src="vitrine-ui.js?v=5"></script>
+  <script src="app.js?v=30"></script>
+  <script type="module" src="product-view.js?v=6"></script>
 </body>
 </html>

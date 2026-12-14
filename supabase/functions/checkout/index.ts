@@ -1,5 +1,6 @@
 // Cria o pagamento no Mercado Pago (Checkout Pro) a partir das peças escolhidas.
-// O preço vem sempre do catálogo guardado no servidor, nunca do navegador.
+// Preço e estoque vêm sempre do catálogo guardado no servidor, nunca do navegador.
+// Quantidade acima do estoque vira encomenda: o pagamento cobre tudo e o pedido guarda a divisão.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -11,36 +12,68 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://portofranconline01.github.io/precificador-impressao-3d/";
+const MAX_UNITS = 20;
+
+type Line = { id: string; qty: number };
+type Chosen = { id: string; title: string; unit_price: number; quantity: number; ready: number; order: number };
+
+// Aceita o formato novo ({ items: [{ id, qty }] }) e o antigo ({ ids: [id, ...] }, uma unidade por id).
+function readLines(body: Record<string, unknown>): Line[] | null {
+  const raw: Array<{ id: unknown; qty: unknown }> = Array.isArray(body.items)
+    ? body.items.map((x: any) => ({ id: x?.id, qty: x?.qty ?? 1 }))
+    : Array.isArray(body.ids)
+    ? body.ids.map((id: unknown) => ({ id, qty: 1 }))
+    : [];
+  const byId = new Map<string, number>();
+  for (const r of raw) {
+    if (typeof r.id !== "string" || r.id.length === 0 || r.id.length > 64) return null;
+    const qty = Number(r.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_UNITS) return null;
+    byId.set(r.id, (byId.get(r.id) ?? 0) + qty);
+  }
+  const lines = [...byId].map(([id, qty]) => ({ id, qty }));
+  const units = lines.reduce((s, l) => s + l.qty, 0);
+  if (lines.length === 0 || units > MAX_UNITS) return null;
+  return lines;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
-  let body: { ids?: unknown };
+  let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Pedido inválido." }, 400); }
-  const ids = Array.isArray(body.ids)
-    ? body.ids.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 64)
-    : [];
-  if (ids.length === 0 || ids.length > 20) return json({ error: "Escolha de 1 a 20 peças." }, 400);
+  const lines = readLines(body);
+  if (!lines) return json({ error: `Escolha de 1 a ${MAX_UNITS} peças no total, com quantidades válidas.` }, 400);
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: row, error } = await supabase.from("precificador3d_content").select("data").eq("id", "catalogo").single();
   if (error || !row) return json({ error: "Vitrine indisponível no momento." }, 503);
   const catalog: Array<Record<string, unknown>> = Array.isArray((row.data as any)?.items) ? (row.data as any).items : [];
 
-  const chosen: Array<{ id: string; title: string; unit_price: number }> = [];
-  for (const id of ids) {
-    const p = catalog.find((x) => x && x.id === id);
+  const chosen: Chosen[] = [];
+  for (const line of lines) {
+    const p = catalog.find((x) => x && x.id === line.id);
     const price = Number(p?.price);
     // O catálogo guarda o preço só das peças com valor público (ver publicItem no app.js).
     if (!p || !Number.isFinite(price) || price <= 0) {
       return json({ error: `"${String(p?.name ?? "Uma peça")}" não tem valor público para compra online. Envie pelo WhatsApp.` }, 400);
     }
-    chosen.push({ id, title: String(p.name).slice(0, 120), unit_price: Math.round(price * 100) / 100 });
+    const stockRaw = p.stock;
+    const stock = typeof stockRaw === "number" && Number.isInteger(stockRaw) && stockRaw > 0 ? stockRaw : 0;
+    const ready = Math.min(line.qty, stock);
+    chosen.push({
+      id: line.id,
+      title: String(p.name).slice(0, 120),
+      unit_price: Math.round(price * 100) / 100,
+      quantity: line.qty,
+      ready,
+      order: line.qty - ready,
+    });
   }
 
   const orderId = crypto.randomUUID();
-  const total = Math.round(chosen.reduce((s, i) => s + i.unit_price, 0) * 100) / 100;
+  const total = Math.round(chosen.reduce((s, i) => s + i.unit_price * i.quantity, 0) * 100) / 100;
   const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: "pendente", total, items: chosen });
   if (insertError) return json({ error: "Não foi possível registrar o pedido." }, 500);
 
@@ -52,7 +85,13 @@ Deno.serve(async (req) => {
       "X-Idempotency-Key": orderId,
     },
     body: JSON.stringify({
-      items: chosen.map((i) => ({ id: i.id, title: i.title, quantity: 1, unit_price: i.unit_price, currency_id: "BRL" })),
+      items: chosen.map((i) => ({
+        id: i.id,
+        title: (i.order > 0 ? `${i.title} (${i.ready} pronta entrega + ${i.order} sob encomenda)` : i.title).slice(0, 250),
+        quantity: i.quantity,
+        unit_price: i.unit_price,
+        currency_id: "BRL",
+      })),
       external_reference: orderId,
       notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,
       back_urls: { success: `${SITE_URL}?pedido=ok`, pending: `${SITE_URL}?pedido=pendente`, failure: `${SITE_URL}?pedido=erro` },
