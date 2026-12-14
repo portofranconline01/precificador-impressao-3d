@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
   for (const id of ids) {
     const p = catalog.find((x) => x && x.id === id);
     const price = Number(p?.price);
-    if (!p || p.showPrice !== true || !Number.isFinite(price) || price <= 0) {
+    // O catálogo guarda o preço só das peças com valor público (ver publicItem no app.js).
+    if (!p || !Number.isFinite(price) || price <= 0) {
       return json({ error: `"${String(p?.name ?? "Uma peça")}" não tem valor público para compra online. Envie pelo WhatsApp.` }, 400);
     }
     chosen.push({ id, title: String(p.name).slice(0, 120), unit_price: Math.round(price * 100) / 100 });
