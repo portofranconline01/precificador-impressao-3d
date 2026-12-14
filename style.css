@@ -1464,3 +1464,9 @@ input.rh-searchbox { width: 100%; box-sizing: border-box; }
 .pv-video:not([hidden]) { display: block; }
 .pv-video iframe, .pv-video video { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; }
 dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, dialog.is-video .pv-thumbs { display: none; }
+
+/* Correção: "Ver detalhes" vira uma pílula pequena no canto, e não um círculo sobre a foto */
+.product-zoom { left: 10px !important; right: auto !important; top: auto !important; bottom: 10px !important; transform: none !important; width: auto !important; height: auto !important; padding: 6px 12px !important; border-radius: 999px !important; white-space: nowrap; font-size: 12px; }
+.product-card:hover .product-zoom, .product-image:focus-visible .product-zoom { opacity: 1 !important; }
+.product-cart { opacity: 1 !important; visibility: visible !important; }
+@media (hover: none) { .product-zoom { display: none; } }
