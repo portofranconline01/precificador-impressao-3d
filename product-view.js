@@ -354,7 +354,9 @@ function open(data) {
   $(".pv-category", dialog).hidden = !current.category;
   $(".pv-name", dialog).textContent = current.name;
   $(".pv-brand", dialog).textContent = window.P3DBrand || "Porto Franco";
-  $(".pv-desc", dialog).textContent = current.description || "Peça produzida em impressão 3D, sob encomenda.";
+  const croche = current.kind === "croche";
+  $(".pv-desc", dialog).textContent = current.description || (croche ? "Peça feita à mão em crochê, sob encomenda." : "Peça produzida em impressão 3D, sob encomenda.");
+  $(".pv-facts li", dialog).textContent = croche ? "Feita à mão, ponto a ponto" : "Impresso em 3D camada a camada";
   const price = $(".pv-price", dialog);
   price.replaceChildren();
   if (current.price) {

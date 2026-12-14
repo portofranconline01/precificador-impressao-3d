@@ -66,6 +66,7 @@
     custom: () => goTo("#f-custom"),
     offer: () => goTo("#f-offer"),
     favs: () => goTo("#f-fav"),
+    croche: () => { goTo(null); document.querySelector('.kind-tab[data-kind="croche"]')?.click(); return; },
     admin: () => { closeAll(false); $("#open-admin").click(); return; },
   };
   $$("[data-go]").forEach(b => b.addEventListener("click", () => { closeAll(false); menuGo[b.dataset.go](); }));

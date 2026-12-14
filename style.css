@@ -1521,3 +1521,8 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .ui-checkout[hidden], #cart-finish[hidden] { display: none; }
 #product-delete { margin-top: 8px; width: 100%; }
 #product-delete[hidden] { display: none; }
+/* Abas da vitrine: Impressão 3D e Crochê */
+.kind-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+.kind-tab { padding: 10px 20px; border: 1.5px solid var(--rh-primary); border-radius: 999px; background: #fff; color: var(--rh-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.kind-tab.is-active { background: var(--rh-primary); color: #fff; }
+.kind-tab:focus-visible { outline: 3px solid #ffb84d; outline-offset: 2px; }

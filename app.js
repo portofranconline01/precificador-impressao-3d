@@ -21,6 +21,24 @@
   let view = [];
   let shown = 0;
   let activeCategory = "";
+  // Abas da vitrine: "3d" (impressão 3D) e "croche". Peça sem tipo cadastrado conta como 3D.
+  let activeKind = "3d";
+  const kindOf = p => (p.kind === "croche" ? "croche" : "3d");
+  const KIND_INTRO = { "3d": "Peças impressas em 3D", croche: "Peças de crochê" };
+  const KIND_DESC = { "3d": "Modelo produzido em impressão 3D.", croche: "Peça feita à mão em crochê." };
+  const KIND_FACT = { "3d": "Impresso em 3D camada a camada", croche: "Feito à mão, ponto a ponto" };
+  function setKind(kind) {
+    if (kind === activeKind) return;
+    activeKind = kind;
+    activeCategory = "";
+    document.querySelectorAll(".kind-tab").forEach(t => {
+      const on = t.dataset.kind === kind;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+    renderProducts();
+  }
+  document.querySelectorAll(".kind-tab").forEach(t => t.addEventListener("click", () => setKind(t.dataset.kind)));
   let featuredItem = null;
   let currentAdmin = null;
   let editId = null;
@@ -200,7 +218,7 @@
     title.textContent = item.name;
     title.addEventListener("click", () => openProductView(item));
     const desc = document.createElement("p");
-    desc.textContent = item.description || "Modelo produzido em impressão 3D.";
+    desc.textContent = item.description || KIND_DESC[kindOf(item)];
     const meta = document.createElement("div");
     meta.className = "product-meta";
     // O admin vê o valor só das peças marcadas para mostrar, igual ao cliente.
@@ -247,7 +265,7 @@
     const photos = productImages(item);
     const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
     const data = {
-      id: item.id, priceValue: showsPrice ? item.price : 0, stock: Number.isInteger(item.stock) ? item.stock : null,
+      id: item.id, kind: kindOf(item), priceValue: showsPrice ? item.price : 0, stock: Number.isInteger(item.stock) ? item.stock : null,
       name: item.name, description: item.description || "", category: item.category || "",
       photos, model3d: safeUrl(item.model3d || ""), video: safeUrl(item.video || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
     };
@@ -289,10 +307,11 @@
   function renderChips() {
     const wrap = $("#chips");
     const counts = new Map();
-    products.forEach(p => { if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
+    const ofKind = products.filter(p => kindOf(p) === activeKind);
+    ofKind.forEach(p => { if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
     const categories = [...counts.keys()].sort((a, b) => a.localeCompare(b, "pt-BR"));
     wrap.replaceChildren();
-    [["", products.length], ...categories.map(c => [c, counts.get(c)])].forEach(([cat, total]) => {
+    [["", ofKind.length], ...categories.map(c => [c, counts.get(c)])].forEach(([cat, total]) => {
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "radio");
@@ -306,6 +325,7 @@
   }
 
   function matchesFilters(p, term) {
+    if (kindOf(p) !== activeKind) return false;
     if (activeCategory && p.category !== activeCategory) return false;
     if (!`${p.name} ${p.description || ""} ${p.category || ""}`.toLocaleLowerCase("pt-BR").includes(term)) return false;
     if ($("#f-ready").checked && !p.readyStock) return false;
@@ -336,9 +356,10 @@
     $("#product-grid").replaceChildren();
     shown = 0;
     renderChips();
-    $("#empty-catalog").hidden = products.length > 0;
-    $("#result-count").textContent = products.length ? `${view.length} ${view.length === 1 ? "modelo" : "modelos"}` : "Peças impressas em 3D";
-    if (products.length && !view.length) {
+    const hasKind = products.some(p => kindOf(p) === activeKind);
+    $("#empty-catalog").hidden = hasKind;
+    $("#result-count").textContent = hasKind ? `${view.length} ${view.length === 1 ? "modelo" : "modelos"}` : KIND_INTRO[activeKind];
+    if (hasKind && !view.length) {
       $("#feed-status").textContent = "Nenhum modelo encontrado com esse filtro.";
       return;
     }
@@ -379,6 +400,7 @@
     $("#product-stock").value = Number.isInteger(item.stock) ? item.stock : "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
+    $("#product-kind").value = kindOf(item);
     $("#product-ready").checked = !!item.readyStock;
     $("#product-custom").checked = !!item.customizable;
     $("#product-offer").checked = !!item.onOffer;
@@ -575,6 +597,7 @@
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
     $("#product-delete").hidden = true;
+    $("#product-kind").value = "3d";
     updatePreview();
   }
 
@@ -844,6 +867,7 @@
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
       grams, hours, price: calc ? calc.price : null, showPrice, video, stock,
+      kind: $("#product-kind").value === "croche" ? "croche" : "3d",
       readyStock: $("#product-ready").checked, customizable: $("#product-custom").checked, onOffer: $("#product-offer").checked,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };
