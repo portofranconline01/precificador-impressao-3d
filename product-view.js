@@ -12,10 +12,12 @@ dialog.innerHTML = `
     <div class="pv-tabs" role="tablist">
       <button type="button" data-mode="photos" role="tab">Fotos</button>
       <button type="button" data-mode="3d" role="tab">3D 360°</button>
+      <button type="button" data-mode="video" role="tab" hidden>Vídeo</button>
     </div>
     <div class="pv-stage">
       <div class="pv-photo"><img alt=""></div>
       <div class="pv-empty">Sem fotos desta peça.</div>
+      <div class="pv-video" hidden></div>
       <canvas class="pv-canvas" aria-label="Modelo 3D: arraste para girar, use a roda ou pinça para aproximar"></canvas>
       <div class="pv-loading" hidden><span></span>Carregando modelo 3D…</div>
       <button type="button" class="pv-nav pv-prev" aria-label="Foto anterior">‹</button>
@@ -236,8 +238,31 @@ function stop3D() {
 }
 
 // ---------- Modo, miniaturas e abertura ----------
+// Converte o link do vídeo em player: YouTube e Vimeo viram iframe; arquivo .mp4/.webm vira <video>.
+function videoPlayer(url) {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Vídeo da peça" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="Vídeo da peça" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  if (/\.(mp4|webm)(\?|$)/i.test(url)) return `<video src="${url.replace(/"/g, "&quot;")}" controls playsinline preload="metadata"></video>`;
+  return "";
+}
+
 function setMode(next) {
-  mode = next === "3d" && current.model3d ? "3d" : "photos";
+  const wantVideo = next === "video" && current.video && videoPlayer(current.video);
+  mode = wantVideo ? "video" : next === "3d" && current.model3d ? "3d" : "photos";
+  dialog.classList.toggle("is-video", mode === "video");
+  const videoBox = $(".pv-video", dialog);
+  if (mode === "video") {
+    stop3D();
+    videoBox.innerHTML = videoPlayer(current.video);
+    videoBox.hidden = false;
+    dialog.querySelectorAll(".pv-tabs button").forEach(b => b.classList.toggle("is-active", b.dataset.mode === "video"));
+    hint.textContent = "";
+    return;
+  }
+  videoBox.hidden = true;
+  videoBox.innerHTML = "";
   dialog.classList.toggle("is-3d", mode === "3d");
   dialog.querySelectorAll(".pv-tabs button").forEach(b => b.classList.toggle("is-active", b.dataset.mode === mode));
   thumbs.querySelector(".pv-thumb-3d")?.classList.toggle("is-active", mode === "3d");
@@ -297,6 +322,8 @@ function open(data) {
   }
   $(".pv-quote", dialog).href = current.quote;
   dialog.classList.toggle("has-3d", !!current.model3d);
+  const hasVideo = !!(current.video && videoPlayer(current.video));
+  $(".pv-tabs [data-mode=\"video\"]", dialog).hidden = !hasVideo;
   dialog.classList.toggle("has-photos", current.photos.length > 0);
   dialog.classList.toggle("single-photo", current.photos.length < 2);
   renderThumbs();

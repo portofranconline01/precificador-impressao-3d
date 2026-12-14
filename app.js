@@ -231,7 +231,7 @@
     const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
     const data = {
       name: item.name, description: item.description || "", category: item.category || "",
-      photos, model3d: safeUrl(item.model3d || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
+      photos, model3d: safeUrl(item.model3d || ""), video: safeUrl(item.video || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
     };
     if (window.P3DView) window.P3DView.open(data);
     else if (photos[0]) window.open(photos[0], "_blank", "noopener");
@@ -357,6 +357,7 @@
     updateCoverPreview();
     updateModelField();
     $("#product-source").value = item.source || "";
+    $("#product-video").value = item.video || "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
     $("#product-ready").checked = !!item.readyStock;
@@ -783,6 +784,9 @@
     const image = images[0] || "";
     const rawSource = $("#product-source").value.trim();
     const source = safeUrl(rawSource);
+    const rawVideo = $("#product-video").value.trim();
+    const video = safeUrl(rawVideo);
+    if (rawVideo && !video) return toast("Use um link de vídeo válido (https).");
     if (rawSource && !source) return toast("O link da página original precisa ser HTTPS ou HTTP válido.");
     if (!name) return toast("Informe o nome do modelo.");
     // Gramas, horas e valor ficam na aba Custos e margem; aqui só se escolhe se o valor aparece.
@@ -800,7 +804,7 @@
     if (showPrice && !calc) return toast("Para mostrar o valor, informe gramas e horas da peça.");
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
-      grams, hours, price: calc ? calc.price : null, showPrice,
+      grams, hours, price: calc ? calc.price : null, showPrice, video,
       readyStock: $("#product-ready").checked, customizable: $("#product-custom").checked, onOffer: $("#product-offer").checked,
       createdAt: previous?.createdAt || new Date().toISOString(),
     };
