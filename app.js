@@ -191,12 +191,7 @@
       del.type = "button";
       del.textContent = "×";
       del.setAttribute("aria-label", `Excluir ${item.name}`);
-      del.addEventListener("click", async () => {
-        if (!await persistCatalog(products.filter(p => p.id !== item.id))) return;
-        await db.from("precificador3d_fontes").delete().eq("id", item.id);
-        renderPieceCosts();
-        toast("Modelo removido da vitrine.");
-      });
+      del.addEventListener("click", () => deleteProduct(item));
       imageWrap.append(edit, del);
     }
     const info = document.createElement("div");
@@ -232,8 +227,8 @@
     const buy = document.createElement("button");
     buy.type = "button";
     buy.className = "product-buy";
-    buy.textContent = "Comprar";
-    buy.setAttribute("aria-label", `Comprar ${item.name}`);
+    buy.textContent = "Adicionar à sacola";
+    buy.setAttribute("aria-label", `Adicionar à sacola: ${item.name}`);
     buy.addEventListener("click", () => window.P3DShop?.buy(item));
     buy.hidden = !(Number.isFinite(item.price) && (!currentAdmin || item.showPrice));
     const quote = document.createElement("a");
@@ -242,7 +237,7 @@
     quote.target = "_blank";
     quote.rel = "noopener";
     quote.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>Entrar em contato';
-    info.append(title, desc, meta, buy, quote);
+    info.append(title, desc, meta, quote, buy);
     card.append(imageWrap, info);
     return card;
   }
@@ -390,6 +385,7 @@
     $("#product-grams").value = item.grams ?? "";
     $("#product-hours").value = item.hours ?? "";
     $("#product-submit").textContent = "Salvar alterações ↗";
+    $("#product-delete").hidden = false;
     selectTab("vitrine");
     updatePreview();
     $("#product-name").focus();
@@ -578,8 +574,24 @@
     $("#product-image-status").textContent = "JPG, PNG, WEBP ou HEIC. Pode escolher várias de uma vez ou arrastar para cá.";
     $("#product-heading").textContent = "Adicionar modelo";
     $("#product-submit").textContent = "Publicar modelo +";
+    $("#product-delete").hidden = true;
     updatePreview();
   }
+
+  // Exclui o modelo do catálogo (some da vitrine) e da lista de custos. Pede confirmação antes.
+  async function deleteProduct(item) {
+    if (!window.confirm(`Excluir "${item.name}" da vitrine? Essa ação não pode ser desfeita.`)) return false;
+    if (!await persistCatalog(products.filter(p => p.id !== item.id))) return false;
+    await db.from("precificador3d_fontes").delete().eq("id", item.id);
+    renderPieceCosts();
+    toast("Modelo removido da vitrine.");
+    return true;
+  }
+  $("#product-delete").addEventListener("click", async () => {
+    const item = products.find(p => p.id === editId);
+    if (!item) return;
+    if (await deleteProduct(item)) resetProductForm();
+  });
 
   // Valor calculado ao vivo no formulário do modelo (custos e margem vêm da aba Custos e margem).
   function updatePreview() {

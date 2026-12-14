@@ -1516,3 +1516,8 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .cart-fab[hidden] { display: none; }
 .cart-fab-count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: #fff; color: var(--rh-primary); display: grid; place-items: center; font-size: 14px; }
 @media (max-width: 700px) { .cart-fab { font-size: 15px; } }
+/* Sacola: dados e pagamento só ao finalizar; exclusão de modelo no admin */
+.ui-checkout { display: flex; flex-direction: column; gap: 10px; }
+.ui-checkout[hidden], #cart-finish[hidden] { display: none; }
+#product-delete { margin-top: 8px; width: 100%; }
+#product-delete[hidden] { display: none; }

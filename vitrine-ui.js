@@ -176,6 +176,10 @@
     totalEl.hidden = !priced;
     if (priced) totalEl.textContent = `Total: ${moneyBR(cart.reduce((sum, i) => sum + i.price * i.qty, 0))}`;
     $("#cart-empty").hidden = cart.length > 0;
+    // Dados e pagamento só aparecem ao finalizar a compra, não ao adicionar peças.
+    const checkoutArea = $("#cart-checkout-area");
+    if (!cart.length) checkoutArea.hidden = true;
+    $("#cart-finish").hidden = cart.length === 0 || !checkoutArea.hidden;
     const send = $("#cart-send");
     send.setAttribute("aria-disabled", String(cart.length === 0));
     send.href = cart.length ? WA_BASE + encodeURIComponent(`Olá! Quero fazer este pedido:\n${cart.map(i => `- ${i.qty}x ${i.name}`).join("\n")}`) : "#";
@@ -223,6 +227,16 @@
   }
   checkoutBtn.addEventListener("click", () => startCheckout(""));
   mpPixBtn.addEventListener("click", () => startCheckout("mp_pix"));
+  const checkoutArea = $("#cart-checkout-area");
+  $("#cart-finish").addEventListener("click", () => {
+    checkoutArea.hidden = false;
+    renderCart();
+    $("#cli-nome").focus();
+  });
+  $("#cart-back").addEventListener("click", () => {
+    checkoutArea.hidden = true;
+    renderCart();
+  });
 
   // Volta do Mercado Pago: mostra o resultado e esvazia a sacola quando o pagamento foi iniciado.
   const back = new URLSearchParams(location.search).get("pedido");
