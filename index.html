@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -195,6 +195,24 @@
     <ul class="ui-cart-list" id="cart-list"></ul>
     <p class="ui-cart-empty" id="cart-empty">Sua sacola está vazia.</p>
     <div class="ui-drawer-foot">
+      <fieldset class="ui-cliente" id="cart-cliente">
+        <legend>Seus dados para o pedido</legend>
+        <label>Nome completo<input id="cli-nome" autocomplete="name"></label>
+        <label>CPF<input id="cli-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
+        <label>E-mail<input id="cli-email" type="email" autocomplete="email"></label>
+        <label>WhatsApp com DDD<input id="cli-tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+        <label>CEP<input id="cli-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></label>
+        <label>Rua<input id="cli-rua" autocomplete="address-line1"></label>
+        <div class="ui-cliente-row">
+          <label>Número<input id="cli-numero" inputmode="numeric"></label>
+          <label>Complemento<input id="cli-compl" autocomplete="address-line2"></label>
+        </div>
+        <label>Bairro<input id="cli-bairro"></label>
+        <div class="ui-cliente-row">
+          <label>Cidade<input id="cli-cidade" autocomplete="address-level2"></label>
+          <label>UF<input id="cli-uf" maxlength="2" autocomplete="address-level1"></label>
+        </div>
+      </fieldset>
       <p class="ui-cart-total" id="cart-total" hidden></p>
       <p class="ui-cart-note">Pagamento pelo Mercado Pago. Por enquanto não há cobrança de frete.</p>
       <p class="ui-cart-msg" id="cart-msg" role="status"></p>
@@ -336,7 +354,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=4"></script>
-  <script src="vitrine-ui.js?v=6"></script>
+  <script src="vitrine-ui.js?v=7"></script>
   <script src="app.js?v=30"></script>
   <script type="module" src="product-view.js?v=6"></script>
 </body>

@@ -1499,3 +1499,10 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .ui-pix[hidden] { display: none; }
 .ui-pix-title { margin: 0; font-weight: 700; }
 #pix-code { width: 100%; font-size: 12px; font-family: monospace; }
+
+/* Dados do cliente na sacola */
+.ui-cliente { display: grid; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid #e7dcd6; border-radius: 16px; }
+.ui-cliente legend { padding: 0 6px; font-weight: 700; }
+.ui-cliente label { display: grid; gap: 4px; font-size: 13px; color: var(--rh-muted); }
+.ui-cliente input { padding: 10px 12px; border: 1px solid #d9cbc3; border-radius: 10px; font: inherit; color: var(--rh-text); }
+.ui-cliente-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

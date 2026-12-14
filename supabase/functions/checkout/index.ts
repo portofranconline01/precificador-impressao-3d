@@ -15,6 +15,25 @@ const SITE_URL = Deno.env.get("SITE_URL") ?? "https://portofranconline01.github.
 const MAX_UNITS = 20;
 
 type Line = { id: string; qty: number };
+type Cliente = { nome: string; cpf: string; email: string; tel: string; cep: string; rua: string; numero: string; compl: string; bairro: string; cidade: string; uf: string };
+
+// Valida os dados do cliente no servidor (o navegador também valida).
+function readCliente(raw: unknown): Cliente | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Record<string, unknown>;
+  const s = (k: string, max: number) => (typeof c[k] === "string" ? (c[k] as string).trim().slice(0, max) : "");
+  const digits = (v: string) => v.replace(/\D/g, "");
+  const cliente: Cliente = {
+    nome: s("nome", 120), cpf: digits(s("cpf", 14)), email: s("email", 120), tel: digits(s("tel", 20)),
+    cep: digits(s("cep", 9)), rua: s("rua", 120), numero: s("numero", 10), compl: s("compl", 60),
+    bairro: s("bairro", 80), cidade: s("cidade", 80), uf: s("uf", 2).toUpperCase(),
+  };
+  const ok = cliente.nome.split(/\s+/).filter(Boolean).length >= 2 && cliente.cpf.length === 11
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cliente.email) && cliente.tel.length >= 10 && cliente.tel.length <= 11
+    && cliente.cep.length === 8 && !!cliente.rua && !!cliente.numero && !!cliente.bairro && !!cliente.cidade
+    && /^[A-Z]{2}$/.test(cliente.uf);
+  return ok ? cliente : null;
+}
 type Chosen = { id: string; title: string; unit_price: number; quantity: number; ready: number; order: number };
 
 // Aceita o formato novo ({ items: [{ id, qty }] }) e o antigo ({ ids: [id, ...] }, uma unidade por id).
@@ -45,6 +64,8 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "Pedido inválido." }, 400); }
   const lines = readLines(body);
   if (!lines) return json({ error: `Escolha de 1 a ${MAX_UNITS} peças no total, com quantidades válidas.` }, 400);
+  const cliente = readCliente(body.cliente);
+  if (!cliente) return json({ error: "Confira seus dados para o pedido (nome completo, CPF, e-mail, WhatsApp e endereço)." }, 400);
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: row, error } = await supabase.from("precificador3d_content").select("data").eq("id", "catalogo").single();
@@ -75,7 +96,7 @@ Deno.serve(async (req) => {
   const orderId = crypto.randomUUID();
   const pixOnly = body.metodo === "pix";
   const total = Math.round(chosen.reduce((s, i) => s + i.unit_price * i.quantity, 0) * 100) / 100;
-  const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: pixOnly ? "aguardando_pix" : "pendente", total, items: chosen });
+  const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: pixOnly ? "aguardando_pix" : "pendente", total, items: chosen, cliente });
   if (insertError) return json({ error: "Não foi possível registrar o pedido." }, 500);
   // Pix próprio: o pagamento é conferido no banco e o pedido é marcado como pago à mão.
   if (pixOnly) return json({ order: orderId, total, pix: true });
@@ -96,6 +117,14 @@ Deno.serve(async (req) => {
         currency_id: "BRL",
       })),
       external_reference: orderId,
+      payer: {
+        name: cliente.nome.split(" ")[0],
+        surname: cliente.nome.split(" ").slice(1).join(" "),
+        email: cliente.email,
+        identification: { type: "CPF", number: cliente.cpf },
+        phone: { area_code: cliente.tel.slice(0, 2), number: cliente.tel.slice(2) },
+        address: { zip_code: cliente.cep, street_name: cliente.rua, street_number: cliente.numero },
+      },
       notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,
       back_urls: { success: `${SITE_URL}?pedido=ok`, pending: `${SITE_URL}?pedido=pendente`, failure: `${SITE_URL}?pedido=erro` },
       auto_return: "approved",

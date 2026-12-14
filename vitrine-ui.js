@@ -193,6 +193,8 @@
   checkoutBtn.addEventListener("click", async () => {
     const cfg = window.P3D_SUPABASE;
     if (!cart.length || !cfg) return;
+    const cliente = readCliente();
+    if (!cliente) return;
     cartMsg.textContent = "";
     checkoutBtn.disabled = true;
     checkoutBtn.textContent = "Abrindo pagamento…";
@@ -200,7 +202,7 @@
       const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: cfg.key },
-        body: orderBody({}),
+        body: orderBody({ cliente }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.init_point) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
@@ -226,6 +228,37 @@
     open("cart");
     cartMsg.textContent = texts[back] || "";
   }
+
+  // ---- Dados do cliente: validados aqui e de novo no servidor; guardados no navegador para não redigitar ----
+  const CLI_KEY = "pf3d-cliente";
+  const CLI_FIELDS = { nome: "cli-nome", cpf: "cli-cpf", email: "cli-email", tel: "cli-tel", cep: "cli-cep", rua: "cli-rua", numero: "cli-numero", compl: "cli-compl", bairro: "cli-bairro", cidade: "cli-cidade", uf: "cli-uf" };
+  function loadCliente() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CLI_KEY) || "{}");
+      Object.entries(CLI_FIELDS).forEach(([k, id]) => { if (typeof saved[k] === "string") $("#" + id).value = saved[k]; });
+    } catch { /* sem dados salvos */ }
+  }
+  function readCliente() {
+    const v = {};
+    Object.entries(CLI_FIELDS).forEach(([k, id]) => { v[k] = $("#" + id).value.trim(); });
+    const digits = s => s.replace(/\D/g, "");
+    const cliente = { ...v, cpf: digits(v.cpf), tel: digits(v.tel), cep: digits(v.cep), uf: v.uf.toUpperCase() };
+    const problems = [];
+    if (cliente.nome.split(/\s+/).filter(Boolean).length < 2) problems.push("nome completo");
+    if (cliente.cpf.length !== 11) problems.push("CPF");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cliente.email)) problems.push("e-mail");
+    if (cliente.tel.length < 10 || cliente.tel.length > 11) problems.push("WhatsApp com DDD");
+    if (cliente.cep.length !== 8) problems.push("CEP");
+    if (!cliente.rua) problems.push("rua");
+    if (!cliente.numero) problems.push("número");
+    if (!cliente.bairro) problems.push("bairro");
+    if (!cliente.cidade) problems.push("cidade");
+    if (!/^[A-Za-z]{2}$/.test(cliente.uf)) problems.push("UF");
+    if (problems.length) { cartMsg.textContent = `Confira: ${problems.join(", ")}.`; return null; }
+    try { localStorage.setItem(CLI_KEY, JSON.stringify(v)); } catch { /* sem armazenamento */ }
+    return cliente;
+  }
+  loadCliente();
 
   // ---- Pix próprio: código "copia e cola" (BR Code) com o valor do pedido ----
   const pixCfg = window.P3D_PIX || {};
@@ -257,6 +290,8 @@
   pixBtn.addEventListener("click", async () => {
     const cfg = window.P3D_SUPABASE;
     if (!cart.length || !cfg) return;
+    const cliente = readCliente();
+    if (!cliente) return;
     cartMsg.textContent = "";
     pixBtn.disabled = true;
     pixBtn.textContent = "Gerando Pix…";
@@ -264,7 +299,7 @@
       const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: cfg.key },
-        body: orderBody({ metodo: "pix" }),
+        body: orderBody({ metodo: "pix", cliente }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.order) throw new Error(data.error || "Não foi possível gerar o Pix.");
