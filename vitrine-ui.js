@@ -183,8 +183,13 @@
     badge.hidden = cart.length === 0;
     badge.textContent = String(totalUnits());
     $("#open-cart").setAttribute("aria-label", `Sacola, ${totalUnits()} ${totalUnits() === 1 ? "item" : "itens"}`);
+    const fab = $("#cart-fab");
+    fab.hidden = cart.length === 0;
+    $("#cart-fab-count").textContent = String(totalUnits());
+    $("#cart-fab-total").textContent = priced ? moneyBR(cart.reduce((sum, i) => sum + i.price * i.qty, 0)) : "";
   }
   $("#open-cart").addEventListener("click", () => open("cart"));
+  $("#cart-fab").addEventListener("click", () => open("cart"));
   $("#cart-send").addEventListener("click", e => { if (!cart.length) e.preventDefault(); });
 
   // Pagamento: o servidor monta a cobrança com os preços do catálogo e devolve o link do Mercado Pago.
@@ -333,6 +338,16 @@
   // API usada pelo app.js ao montar cada cartão.
   window.P3DShop = {
     inCart: id => cart.some(i => i.id === id),
+    // Comprar: põe a peça na sacola (1 unidade, ajustável lá) e abre a sacola.
+    buy(item) {
+      if (!cart.some(i => i.id === item.id)) {
+        cart = [...cart, normalizeItem({ id: item.id, name: item.name, qty: 1, price: item.price, stock: item.stock })];
+        saveCart();
+        renderCart();
+        document.querySelectorAll(`.product-cart[data-id="${CSS.escape(item.id)}"]`).forEach(b => b.setAttribute("aria-pressed", "true"));
+      }
+      open("cart");
+    },
     toggle(item) {
       cart = cart.some(i => i.id === item.id) ? cart.filter(i => i.id !== item.id) : [...cart, normalizeItem({ id: item.id, name: item.name, qty: 1, price: item.price, stock: item.stock })];
       saveCart();

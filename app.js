@@ -26,6 +26,17 @@
   let editId = null;
   let rates = null; // custos internos: visíveis somente para o administrador
   let settings = { brand: "Porto Franco Online", social: ["", ""] };
+  // Nome da loja: vem da aba Identidade do admin e aparece no título, no cabeçalho, no rodapé e no visualizador.
+  function applyBrand() {
+    const brand = (settings.brand || "").trim() || "Porto Franco Online";
+    const words = brand.split(/\s+/).filter(Boolean);
+    const mark = (words.length > 1 ? words[0][0] + words[1][0] : brand.slice(0, 2)).toUpperCase();
+    window.P3DBrand = brand;
+    document.title = `${brand} — peças em 3D`;
+    document.querySelectorAll("[data-brand]").forEach(el => { el.textContent = brand; });
+    document.querySelectorAll("[data-brand-mark]").forEach(el => { el.textContent = mark; });
+  }
+  applyBrand();
 
   function toast(message) {
     const old = $(".toast");
@@ -223,7 +234,7 @@
     buy.className = "product-buy";
     buy.textContent = "Comprar";
     buy.setAttribute("aria-label", `Comprar ${item.name}`);
-    buy.addEventListener("click", () => openProductView(item));
+    buy.addEventListener("click", () => window.P3DShop?.buy(item));
     buy.hidden = !(Number.isFinite(item.price) && (!currentAdmin || item.showPrice));
     const quote = document.createElement("a");
     quote.className = "product-quote";
@@ -716,7 +727,7 @@
     products = Array.isArray(docs.catalogo?.items)
       ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && (p.price === null || (Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000))).slice(0, 2000).map(withoutSource)
       : [];
-    if (docs.configuracoes && typeof docs.configuracoes.brand === "string") settings = docs.configuracoes;
+    if (docs.configuracoes && typeof docs.configuracoes.brand === "string") { settings = docs.configuracoes; applyBrand(); }
     if (currentAdmin) await loadSources();
     await loadRates();
     if (currentAdmin) applyPrices();
@@ -1041,6 +1052,7 @@
     const { error } = await db.from(dbConfig.table).upsert({ id: "configuracoes", data: next });
     if (error) return toast("Não foi possível salvar as configurações.");
     settings = next;
+    applyBrand();
     toast("Identidade atualizada.");
   });
 

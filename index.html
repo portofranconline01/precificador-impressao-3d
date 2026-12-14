@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -25,8 +25,8 @@
           <span class="rh-icon-label">Menu</span>
       </button>
       <a class="rh-logo" href="#inicio" aria-label="Porto Franco Online: início">
-        <span class="rh-logo-mark">PF</span>
-        <span class="rh-logo-text">porto franco<small>online · impressão 3D</small></span>
+        <span class="rh-logo-mark" data-brand-mark>PF</span>
+        <span class="rh-logo-text"><span data-brand>Porto Franco Online</span><small>impressão 3D</small></span>
       </a>
       <div class="rh-icons">
         <button class="rh-icon" id="open-admin" type="button" aria-label="Área administrativa" title="Área administrativa">
@@ -109,7 +109,7 @@
         <div class="feed-status" id="feed-status" aria-live="polite"></div>
         <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
         <div class="empty-state" id="empty-catalog">
-          <div class="empty-symbol">PF<span>·</span></div>
+          <div class="empty-symbol"><span data-brand-mark>PF</span><span>·</span></div>
           <h3>Novos modelos estão a caminho.</h3>
           <p>Os modelos disponíveis e seus valores aparecerão aqui.</p>
         </div>
@@ -159,14 +159,14 @@
 
   <footer class="rh-footer">
     <div>
-      <strong>Porto Franco Online</strong>
+      <strong data-brand>Porto Franco Online</strong>
       <p>Peças de impressão 3D sob encomenda.</p>
     </div>
     <div class="rh-footer-links">
       <a href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Fale no WhatsApp</a>
       <button class="rh-link" id="open-admin-footer" type="button">Área administrativa</button>
     </div>
-    <span class="footer-copy">© <span id="year"></span> Porto Franco Online</span>
+    <span class="footer-copy">© <span id="year"></span> <span data-brand>Porto Franco Online</span></span>
   </footer>
 
   <a class="rh-wa-float" href="https://wa.me/5599981150506?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">
@@ -353,10 +353,15 @@
     </div>
   </dialog>
 
+  <button type="button" class="cart-fab" id="cart-fab" hidden>
+    <span class="cart-fab-label">Ver sacola</span>
+    <strong id="cart-fab-total"></strong>
+    <span class="cart-fab-count" id="cart-fab-count"></span>
+  </button>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=4"></script>
-  <script src="vitrine-ui.js?v=9"></script>
-  <script src="app.js?v=30"></script>
-  <script type="module" src="product-view.js?v=6"></script>
+  <script src="vitrine-ui.js?v=10"></script>
+  <script src="app.js?v=31"></script>
+  <script type="module" src="product-view.js?v=7"></script>
 </body>
 </html>
