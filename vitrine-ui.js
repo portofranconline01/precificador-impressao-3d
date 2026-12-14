@@ -189,30 +189,35 @@
 
   // Pagamento: o servidor monta a cobrança com os preços do catálogo e devolve o link do Mercado Pago.
   const checkoutBtn = $("#cart-checkout");
+  const mpPixBtn = $("#cart-mp-pix");
   const cartMsg = $("#cart-msg");
-  checkoutBtn.addEventListener("click", async () => {
+  async function startCheckout(metodo) {
     const cfg = window.P3D_SUPABASE;
     if (!cart.length || !cfg) return;
     const cliente = readCliente();
     if (!cliente) return;
+    const btn = metodo === "mp_pix" ? mpPixBtn : checkoutBtn;
+    const label = btn.textContent;
     cartMsg.textContent = "";
-    checkoutBtn.disabled = true;
-    checkoutBtn.textContent = "Abrindo pagamento…";
+    btn.disabled = true;
+    btn.textContent = "Abrindo pagamento…";
     try {
       const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: cfg.key },
-        body: orderBody({ cliente }),
+        body: orderBody(metodo ? { metodo, cliente } : { cliente }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.init_point) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
       location.href = data.init_point;
     } catch (err) {
       cartMsg.textContent = err instanceof TypeError ? "Pagamento online ainda não está ligado neste site. Use o WhatsApp por enquanto." : err.message;
-      checkoutBtn.disabled = false;
-      checkoutBtn.textContent = "Pagar com Mercado Pago";
+      btn.disabled = false;
+      btn.textContent = label;
     }
-  });
+  }
+  checkoutBtn.addEventListener("click", () => startCheckout(""));
+  mpPixBtn.addEventListener("click", () => startCheckout("mp_pix"));
 
   // Volta do Mercado Pago: mostra o resultado e esvazia a sacola quando o pagamento foi iniciado.
   const back = new URLSearchParams(location.search).get("pedido");
@@ -315,7 +320,7 @@
       cartMsg.textContent = err instanceof TypeError ? "Não foi possível conectar. Tente de novo ou use o WhatsApp." : err.message;
     } finally {
       pixBtn.disabled = false;
-      pixBtn.textContent = "Pagar com Pix";
+      pixBtn.textContent = "Pix direto (chave própria)";
     }
   });
   $("#pix-copy").addEventListener("click", async () => {

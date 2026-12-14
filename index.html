@@ -216,8 +216,9 @@
       <p class="ui-cart-total" id="cart-total" hidden></p>
       <p class="ui-cart-note">Pagamento pelo Mercado Pago. Por enquanto não há cobrança de frete.</p>
       <p class="ui-cart-msg" id="cart-msg" role="status"></p>
-      <button type="button" class="rh-btn" id="cart-checkout">Pagar com Mercado Pago</button>
-      <button type="button" class="rh-btn rh-btn-ghost" id="cart-pix" hidden>Pagar com Pix</button>
+      <button type="button" class="rh-btn" id="cart-mp-pix">Pagar com Pix</button>
+      <button type="button" class="rh-btn rh-btn-ghost" id="cart-checkout">Pagar com cartão</button>
+      <button type="button" class="rh-btn rh-btn-ghost" id="cart-pix" hidden>Pix direto (chave própria)</button>
       <a class="rh-btn rh-btn-ghost" id="cart-send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido no WhatsApp</a>
       <div class="ui-pix" id="cart-pix-panel" hidden>
         <p class="ui-pix-title">Pagamento por Pix</p>
@@ -354,7 +355,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=4"></script>
-  <script src="vitrine-ui.js?v=7"></script>
+  <script src="vitrine-ui.js?v=8"></script>
   <script src="app.js?v=30"></script>
   <script type="module" src="product-view.js?v=6"></script>
 </body>

@@ -95,6 +95,7 @@ Deno.serve(async (req) => {
 
   const orderId = crypto.randomUUID();
   const pixOnly = body.metodo === "pix";
+  const mpPix = body.metodo === "mp_pix";
   const total = Math.round(chosen.reduce((s, i) => s + i.unit_price * i.quantity, 0) * 100) / 100;
   const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: pixOnly ? "aguardando_pix" : "pendente", total, items: chosen, cliente });
   if (insertError) return json({ error: "Não foi possível registrar o pedido." }, 500);
@@ -128,6 +129,8 @@ Deno.serve(async (req) => {
       notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,
       back_urls: { success: `${SITE_URL}?pedido=ok`, pending: `${SITE_URL}?pedido=pendente`, failure: `${SITE_URL}?pedido=erro` },
       auto_return: "approved",
+      // Pix do Mercado Pago: some cartão, boleto e saldo; fica só o Pix.
+      payment_methods: mpPix ? { excluded_payment_types: [{ id: "credit_card" }, { id: "debit_card" }, { id: "ticket" }, { id: "atm" }] } : undefined,
     }),
   });
   if (!res.ok) {
