@@ -1327,7 +1327,7 @@ main { display: block; }
   .product-meta strong { font-size: 15px; }
   .rh-hero-card { border-radius: 20px; }
   .rh-hero h1 { font-size: 34px; }
-  .rh-feature-img { min-height: 240px; }
+  .rh-feature { display: none; }
   .rh-searchbox input { width: 100%; }
   .rh-tools { width: 100%; }
   .rh-tools .rh-searchbox { flex: 1; }
