@@ -200,7 +200,7 @@
       const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: cfg.key },
-        body: JSON.stringify({ items: cart.map(i => ({ id: i.id, qty: i.qty })), ids: cart.flatMap(i => Array(i.qty).fill(i.id)) }),
+        body: orderBody({}),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.init_point) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
@@ -226,6 +226,69 @@
     open("cart");
     cartMsg.textContent = texts[back] || "";
   }
+
+  // ---- Pix próprio: código "copia e cola" (BR Code) com o valor do pedido ----
+  const pixCfg = window.P3D_PIX || {};
+  const pixBtn = $("#cart-pix");
+  const pixPanel = $("#cart-pix-panel");
+  pixBtn.hidden = !(pixCfg.key && pixCfg.name && pixCfg.city);
+  const emv = (id, value) => id + String(value.length).padStart(2, "0") + value;
+  const asciiText = (s, max) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]/g, "").slice(0, max);
+  function crc16(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+  function pixCode(amount, txid) {
+    const payload = emv("00", "01")
+      + emv("26", emv("00", "br.gov.bcb.pix") + emv("01", pixCfg.key))
+      + emv("52", "0000") + emv("53", "986")
+      + emv("54", amount.toFixed(2)) + emv("58", "BR")
+      + emv("59", asciiText(pixCfg.name, 25)) + emv("60", asciiText(pixCfg.city, 15))
+      + emv("62", emv("05", txid)) + "6304";
+    return payload + crc16(payload);
+  }
+  function orderBody(extra) {
+    return JSON.stringify({ ...extra, items: cart.map(i => ({ id: i.id, qty: i.qty })), ids: cart.flatMap(i => Array(i.qty).fill(i.id)) });
+  }
+  pixBtn.addEventListener("click", async () => {
+    const cfg = window.P3D_SUPABASE;
+    if (!cart.length || !cfg) return;
+    cartMsg.textContent = "";
+    pixBtn.disabled = true;
+    pixBtn.textContent = "Gerando Pix…";
+    try {
+      const res = await fetch(`${cfg.url}/functions/v1/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: cfg.key },
+        body: orderBody({ metodo: "pix" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.order) throw new Error(data.error || "Não foi possível gerar o Pix.");
+      const code = pixCode(Number(data.total), data.order.replace(/-/g, "").slice(0, 25));
+      $("#pix-amount").textContent = `Valor: ${moneyBR(Number(data.total))} · Pedido ${data.order.slice(0, 8)}`;
+      $("#pix-code").value = code;
+      $("#pix-wa").href = WA_BASE + encodeURIComponent(`Olá! Paguei o pedido ${data.order.slice(0, 8)} (${moneyBR(Number(data.total))}) por Pix. Segue o comprovante.`);
+      pixPanel.hidden = false;
+      cart = [];
+      saveCart();
+      renderCart();
+    } catch (err) {
+      cartMsg.textContent = err instanceof TypeError ? "Não foi possível conectar. Tente de novo ou use o WhatsApp." : err.message;
+    } finally {
+      pixBtn.disabled = false;
+      pixBtn.textContent = "Pagar com Pix";
+    }
+  });
+  $("#pix-copy").addEventListener("click", async () => {
+    const code = $("#pix-code");
+    code.select();
+    try { await navigator.clipboard.writeText(code.value); cartMsg.textContent = "Código Pix copiado."; }
+    catch { document.execCommand("copy"); cartMsg.textContent = "Código Pix copiado."; }
+  });
 
   // API usada pelo app.js ao montar cada cartão.
   window.P3DShop = {

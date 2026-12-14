@@ -199,7 +199,16 @@
       <p class="ui-cart-note">Pagamento pelo Mercado Pago. Por enquanto não há cobrança de frete.</p>
       <p class="ui-cart-msg" id="cart-msg" role="status"></p>
       <button type="button" class="rh-btn" id="cart-checkout">Pagar com Mercado Pago</button>
+      <button type="button" class="rh-btn rh-btn-ghost" id="cart-pix" hidden>Pagar com Pix</button>
       <a class="rh-btn rh-btn-ghost" id="cart-send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido no WhatsApp</a>
+      <div class="ui-pix" id="cart-pix-panel" hidden>
+        <p class="ui-pix-title">Pagamento por Pix</p>
+        <p id="pix-amount"></p>
+        <textarea id="pix-code" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
+        <button type="button" class="rh-btn" id="pix-copy">Copiar código Pix</button>
+        <p class="ui-cart-note">Depois de pagar, envie o comprovante no WhatsApp. Confirmamos o recebimento e o pedido segue para produção.</p>
+        <a class="rh-btn rh-btn-ghost" id="pix-wa" href="#" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+      </div>
     </div>
   </aside>
 
@@ -326,8 +335,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="config.js?v=3"></script>
-  <script src="vitrine-ui.js?v=5"></script>
+  <script src="config.js?v=4"></script>
+  <script src="vitrine-ui.js?v=6"></script>
   <script src="app.js?v=30"></script>
   <script type="module" src="product-view.js?v=6"></script>
 </body>

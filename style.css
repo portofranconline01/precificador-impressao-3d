@@ -1493,3 +1493,9 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .ui-cart-qty button:disabled { opacity: .35; cursor: default; }
 .ui-cart-total { margin: 12px 0 4px; font-weight: 700; }
 .ui-cart-total[hidden] { display: none; }
+
+/* Pix próprio na sacola */
+.ui-pix { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid #e7dcd6; border-radius: 16px; }
+.ui-pix[hidden] { display: none; }
+.ui-pix-title { margin: 0; font-weight: 700; }
+#pix-code { width: 100%; font-size: 12px; font-family: monospace; }

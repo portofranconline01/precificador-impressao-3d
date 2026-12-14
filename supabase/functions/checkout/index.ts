@@ -73,9 +73,12 @@ Deno.serve(async (req) => {
   }
 
   const orderId = crypto.randomUUID();
+  const pixOnly = body.metodo === "pix";
   const total = Math.round(chosen.reduce((s, i) => s + i.unit_price * i.quantity, 0) * 100) / 100;
-  const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: "pendente", total, items: chosen });
+  const { error: insertError } = await supabase.from("pedidos").insert({ id: orderId, status: pixOnly ? "aguardando_pix" : "pendente", total, items: chosen });
   if (insertError) return json({ error: "Não foi possível registrar o pedido." }, 500);
+  // Pix próprio: o pagamento é conferido no banco e o pedido é marcado como pago à mão.
+  if (pixOnly) return json({ order: orderId, total, pix: true });
 
   const res = await fetch("https://api.mercadopago.com/checkout/preferences", {
     method: "POST",
