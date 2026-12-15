@@ -1606,7 +1606,9 @@ html.se-on img[data-se]:hover { filter: brightness(.92); }
 /* Cena de rolagem da página inicial */
 .scroll-scene { height: 220vh; position: relative; background: #14131a; color: #fff; }
 .scene-stick { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-#scene-img { width: 100%; max-width: 420px; justify-self: center; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.55); will-change: transform; transform-origin: center; }
+.scene-media { position: relative; width: 100%; max-width: 420px; justify-self: center; aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.scene-media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; transform-origin: center; will-change: transform; }
+.scene-media > .is-active { opacity: 1; }
 .scene-text { text-align: left; }
 .scene-line { font: 700 clamp(28px, 4vw, 54px)/1.08 var(--display); margin: 0 0 16px; opacity: 0; transform: translateY(26px); transition: opacity .6s, transform .6s; }
 .scene-line.is-on { opacity: 1; transform: none; }
@@ -1614,7 +1616,7 @@ html.se-on img[data-se]:hover { filter: brightness(.92); }
 @media (max-width: 760px) {
   .scroll-scene { height: 200vh; }
   .scene-stick { grid-template-columns: 1fr; gap: 24px; padding: 0 22px; align-content: center; }
-  #scene-img { max-width: 260px; aspect-ratio: 3 / 4; }
+  .scene-media { max-width: 260px; aspect-ratio: 3 / 4; }
   .scene-text { text-align: center; }
 }
 
@@ -1632,3 +1634,13 @@ html.se-on img[data-se]:hover { filter: brightness(.92); }
 .pv-video-picker { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 2; }
 .pv-video-picker button { border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .pv-video-picker button.is-active { background: #fff; color: #2b2d42; }
+
+/* Área administrativa: textos em caixa normal, sem letras espaçadas */
+#admin-dialog * { text-transform: none !important; letter-spacing: normal !important; }
+/* Editor da galeria da página inicial */
+.se-scene-list { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.se-scene-list li { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #e5e0d8; border-radius: 12px; background: #fff; }
+.se-scene-list img, .se-scene-list video { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #111; }
+.se-scene-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.se-scene-list button { border: 1px solid #c9c2b8; background: #fff; border-radius: 8px; padding: 4px 9px; cursor: pointer; }
+.se-scene-add { display: grid; gap: 10px; }

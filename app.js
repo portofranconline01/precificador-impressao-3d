@@ -539,6 +539,18 @@
     renderVideoList();
     return true;
   }
+  // Envia um vídeo para o Supabase e devolve o link público (usado também pela galeria da página inicial).
+  async function storeVideo(file) {
+    if (!currentAdmin || !db) throw new Error("Entre na área administrativa para enviar vídeos.");
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (!VIDEO_TYPES[ext]) throw new Error("Envie um vídeo MP4, WEBM ou MOV.");
+    if (file.size > 50 * 1024 * 1024) throw new Error("O vídeo passa de 50 MB.");
+    const path = `videos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await db.storage.from(COVER_BUCKET).upload(path, file, { contentType: VIDEO_TYPES[ext], cacheControl: "31536000", upsert: false });
+    if (error) throw error;
+    return db.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
   async function uploadVideo(file) {
     const status = $("#product-video-status");
     const button = $("#product-video-file").closest("label");
@@ -875,7 +887,7 @@
     $("#admin-editor").hidden = !admin;
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
-    window.P3DSite?.setAccess(admin, { upload: file => uploadOnePhoto(file), save: saveSite });
+    window.P3DSite?.setAccess(admin, { upload: file => uploadOnePhoto(file), uploadVideo: file => storeVideo(file), save: saveSite });
     if (admin) { fillRatesForm(); renderPieceCosts(); }
     renderProducts();
   }

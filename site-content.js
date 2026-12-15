@@ -7,7 +7,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const SCOPE = "main, header.rh-header, footer.rh-footer, .rh-wa-float";
   // Partes montadas pelo catálogo ou pelo próprio sistema não são editadas aqui.
-  const SKIP = "#product-grid, #chips, #result-count, #feed-status, #feed-sentinel, #empty-catalog, #year, #feature-bg, #feature-name, #feature-price, #feature-open, #spin, #kind-title, #kind-sub, #empty-title, #empty-text, #filters, .ui-drawer, [data-brand], [data-brand-mark], input, select, textarea, dialog, .cart-fab";
+  const SKIP = "#product-grid, #chips, #result-count, #feed-status, #feed-sentinel, #empty-catalog, #year, #feature-bg, #feature-name, #feature-price, #feature-open, #scene-media, #kind-title, #kind-sub, #empty-title, #empty-text, #filters, .ui-drawer, [data-brand], [data-brand-mark], input, select, textarea, dialog, .cart-fab";
   const TEXT_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "A", "BUTTON", "SPAN", "STRONG", "SMALL", "LI", "EM", "B", "I", "LABEL", "LEGEND", "FIGCAPTION", "DT", "DD", "TD", "TH"]);
 
   let access = null; // { upload(file), save(site) } quando o administrador está logado
@@ -91,6 +91,8 @@
       if (!originals.has(item.key)) originals.set(item.key, valueOf(item));
       applyOne(item, saved[item.key] ?? originals.get(item.key));
     });
+    // Galeria da página inicial (chave "cena"): sem lista salva, volta para a foto padrão.
+    window.P3DScene?.setMedia(saved.cena);
   }
 
   // ---------- Barra e editor ----------
@@ -104,7 +106,7 @@
   bar.className = "se-bar";
   bar.hidden = true;
   bar.innerHTML = `<span class="se-count">Modo edição: clique em um texto, foto ou botão para trocar.</span>
-    <div class="se-bar-actions"><button type="button" class="se-discard">Descartar</button><button type="button" class="se-save">Salvar no site</button><button type="button" class="se-exit">Sair</button></div>`;
+    <div class="se-bar-actions"><button type="button" class="se-scene-open">Fotos e vídeos</button><button type="button" class="se-discard">Descartar</button><button type="button" class="se-save">Salvar no site</button><button type="button" class="se-exit">Sair</button></div>`;
 
   const dialog = document.createElement("dialog");
   dialog.className = "se-dialog";
@@ -274,6 +276,102 @@
     }
     if (!admin && editing) exit();
   }
+
+  // ---------- Galeria de fotos e vídeos da página inicial ----------
+  const sceneDialog = document.createElement("dialog");
+  sceneDialog.className = "se-dialog";
+  sceneDialog.innerHTML = `<form method="dialog" class="se-form">
+    <h3 class="se-title">Fotos e vídeos da página inicial</h3>
+    <p class="se-help">Eles aparecem um após o outro conforme a página rola. Até 8 itens.</p>
+    <ul class="se-scene-list"></ul>
+    <div class="se-scene-add">
+      <label class="se-file-label">Enviar foto<input class="se-scene-img-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden></label>
+      <label class="se-file-label">Enviar vídeo (MP4, WEBM ou MOV, até 50 MB)<input class="se-scene-vid-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden></label>
+      <label class="se-field">Ou cole o link de uma foto ou de um vídeo .mp4<input class="se-scene-link" type="url" placeholder="https://..."></label>
+      <button type="button" class="se-scene-add-link">Adicionar link</button>
+      <small class="se-status"></small>
+    </div>
+    <div class="se-actions"><button type="button" class="se-cancel">Cancelar</button><button type="button" class="se-scene-apply">Aplicar</button></div>
+  </form>`;
+  document.body.append(sceneDialog);
+
+  const DEFAULT_SCENE = [{ type: "img", url: "fotos-home/impressao-3d.jpg" }];
+  let sceneList = [];
+  const sceneQ = s => sceneDialog.querySelector(s);
+  const MAX_SCENE = 8;
+  const isVideoUrl = url => /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  const sceneStatus = text => { sceneQ(".se-status").textContent = text; };
+
+  function renderScene() {
+    const list = sceneQ(".se-scene-list");
+    list.replaceChildren();
+    if (!sceneList.length) { const li = document.createElement("li"); li.textContent = "Nenhum item. Adicione uma foto ou vídeo."; list.append(li); }
+    sceneList.forEach((m, i) => {
+      const li = document.createElement("li");
+      const video = m.type === "video" || isVideoUrl(m.url);
+      const thumb = document.createElement(video ? "video" : "img");
+      thumb.src = m.url;
+      if (video) { thumb.muted = true; thumb.preload = "metadata"; } else thumb.alt = "";
+      const name = document.createElement("span");
+      name.textContent = `${i + 1}. ${video ? "Vídeo" : "Foto"}: ${m.url.split("/").pop().split("?")[0].slice(0, 40)}`;
+      const move = (dir, label) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+        b.setAttribute("aria-label", dir < 0 ? "Subir" : "Descer");
+        b.addEventListener("click", () => { const j = i + dir; if (j < 0 || j >= sceneList.length) return; [sceneList[i], sceneList[j]] = [sceneList[j], sceneList[i]]; renderScene(); });
+        return b;
+      };
+      const del = document.createElement("button"); del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Remover");
+      del.addEventListener("click", () => { sceneList.splice(i, 1); renderScene(); });
+      li.append(thumb, name, move(-1, "↑"), move(1, "↓"), del);
+      list.append(li);
+    });
+  }
+
+  function addScene(url) {
+    if (sceneList.length >= MAX_SCENE) { sceneStatus(`Limite de ${MAX_SCENE} itens.`); return false; }
+    if (!/^https?:\/\//i.test(url)) { sceneStatus("Use um link que comece com https://"); return false; }
+    sceneList.push({ type: isVideoUrl(url) ? "video" : "img", url });
+    renderScene();
+    return true;
+  }
+
+  function openScene() {
+    const current = draft.cena || saved.cena || DEFAULT_SCENE;
+    sceneList = current.map(m => ({ ...m }));
+    sceneQ(".se-scene-link").value = "";
+    sceneStatus("");
+    renderScene();
+    sceneDialog.showModal();
+  }
+  bar.querySelector(".se-scene-open").addEventListener("click", openScene);
+  sceneDialog.querySelector(".se-cancel").addEventListener("click", () => sceneDialog.close());
+  sceneQ(".se-scene-add-link").addEventListener("click", () => {
+    const v = sceneQ(".se-scene-link").value.trim();
+    if (addScene(v)) sceneQ(".se-scene-link").value = "";
+  });
+  sceneQ(".se-scene-img-file").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file || !access) return;
+    sceneStatus("Enviando foto…");
+    try { addScene(await access.upload(file)); sceneStatus("Foto adicionada. Clique em Aplicar."); }
+    catch (err) { sceneStatus(err.message || "Não foi possível enviar a foto."); }
+    finally { event.target.value = ""; }
+  });
+  sceneQ(".se-scene-vid-file").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file || !access?.uploadVideo) return;
+    sceneStatus("Enviando vídeo…");
+    try { addScene(await access.uploadVideo(file)); sceneStatus("Vídeo adicionado. Clique em Aplicar."); }
+    catch (err) { sceneStatus(err.message || "Não foi possível enviar o vídeo."); }
+    finally { event.target.value = ""; }
+  });
+  sceneQ(".se-scene-apply").addEventListener("click", () => {
+    if (!sceneList.length) { sceneStatus("Adicione pelo menos uma foto ou vídeo."); return; }
+    draft.cena = sceneList.map(m => ({ ...m }));
+    window.P3DScene?.setMedia(draft.cena);
+    refreshBar();
+    sceneDialog.close();
+  });
 
   window.P3DSite = { apply, setAccess };
 })();
