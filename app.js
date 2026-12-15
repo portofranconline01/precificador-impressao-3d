@@ -145,6 +145,34 @@
     return true;
   }
 
+  // Troca a foto de capa direto pelo cartão: a nova foto vira a capa e as outras fotos continuam.
+  const cardPhotoInput = document.createElement("input");
+  cardPhotoInput.type = "file";
+  cardPhotoInput.accept = "image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif";
+  cardPhotoInput.hidden = true;
+  document.body.append(cardPhotoInput);
+  let cardPhotoTarget = null;
+  cardPhotoInput.addEventListener("change", () => {
+    const file = cardPhotoInput.files[0];
+    if (file && cardPhotoTarget) replaceCover(cardPhotoTarget, file);
+    cardPhotoTarget = null;
+  });
+
+  async function replaceCover(itemId, file) {
+    const item = products.find(p => p.id === itemId);
+    if (!item) return;
+    if (!currentAdmin || !db) return toast("Entre na área administrativa para trocar a foto.");
+    toast("Enviando foto…");
+    try {
+      const url = await uploadOnePhoto(file);
+      const images = [url, ...productImages(item).slice(1).filter(u => u !== url)].slice(0, MAX_PHOTOS);
+      const next = products.map(p => (p.id === itemId ? { ...p, image: url, images } : p));
+      if (await persistCatalog(next)) toast("Foto de capa trocada.");
+    } catch (error) {
+      toast("Não foi possível trocar a foto: " + (error?.message || "erro desconhecido"));
+    }
+  }
+
   function createCard(item) {
     const card = document.createElement("article");
     card.className = "product-card";
@@ -204,7 +232,7 @@
     imageWrap.append(zoomHint);
     // Clique na foto ou no nome abre a janela com fotos ampliadas e visualização 3D.
     const openView = event => {
-      if (event.target.closest(".product-edit, .product-delete, .product-fav, .product-cart")) return;
+      if (event.target.closest(".product-edit, .product-delete, .product-photo, .product-fav, .product-cart")) return;
       openProductView(item);
     };
     imageWrap.addEventListener("click", openView);
@@ -232,7 +260,17 @@
       del.textContent = "×";
       del.setAttribute("aria-label", `Excluir ${item.name}`);
       del.addEventListener("click", () => deleteProduct(item));
-      imageWrap.append(edit, del);
+      const photo = document.createElement("button");
+      photo.className = "product-photo";
+      photo.type = "button";
+      photo.textContent = "Trocar foto";
+      photo.addEventListener("click", event => {
+        event.stopPropagation();
+        cardPhotoTarget = item.id;
+        cardPhotoInput.value = "";
+        cardPhotoInput.click();
+      });
+      imageWrap.append(photo, edit, del);
     }
     const info = document.createElement("div");
     info.className = "product-info";
