@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -73,6 +73,25 @@
           </figcaption>
         </figure>
       </div>
+    </section>
+
+    <section class="scroll-scene" id="cena" aria-label="Destaque ao rolar">
+      <div class="scene-stick">
+        <img id="scene-img" src="fotos-home/impressao-3d.jpg" alt="Peça impressa em 3D" loading="lazy">
+        <div class="scene-text">
+          <p class="scene-line" data-at="0.15">Modelagem sob medida</p>
+          <p class="scene-line" data-at="0.5">Impressa em 3D, camada a camada</p>
+          <p class="scene-line" data-at="0.85">Peça única para você</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="spin-360" id="spin" aria-labelledby="spin-title" hidden>
+      <header class="spin-head">
+        <span class="spin-eyebrow">Veja de todos os lados</span>
+        <h2 id="spin-title">Gire as peças em 360°</h2>
+      </header>
+      <div class="spin-grid" id="spin-grid"></div>
     </section>
 
     <section class="kind-switch" aria-label="Escolha o tipo de peça">
@@ -395,8 +414,9 @@
   <script src="config.js?v=4"></script>
   <script src="vitrine-ui.js?v=12"></script>
   <script src="site-content.js?v=2"></script>
-  <script src="app.js?v=38"></script>
+  <script src="app.js?v=39"></script>
   <script src="scroll-reveal.js?v=2"></script>
+  <script src="scroll-scene.js?v=1"></script>
   <script type="module" src="product-view.js?v=8"></script>
 </body>
 </html>
