@@ -13,7 +13,7 @@
     frame = 0;
     const range = scene.offsetHeight - innerHeight;
     const p = Math.min(1, Math.max(0, -scene.getBoundingClientRect().top / range));
-    img.style.transform = `scale(${(1.05 + p * 0.35).toFixed(3)}) translateY(${(-p * 6).toFixed(2)}%)`;
+    img.style.transform = `scale(${(0.8 + p * 0.2).toFixed(3)}) translateY(${(-p * 4).toFixed(2)}%)`;
     lines.forEach(line => line.classList.toggle("is-on", p >= parseFloat(line.dataset.at)));
   };
   addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });

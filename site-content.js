@@ -7,7 +7,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const SCOPE = "main, header.rh-header, footer.rh-footer, .rh-wa-float";
   // Partes montadas pelo catálogo ou pelo próprio sistema não são editadas aqui.
-  const SKIP = "#product-grid, #chips, #result-count, #feed-status, #feed-sentinel, #empty-catalog, #year, #feature-bg, #feature-name, #feature-price, #feature-open, #kind-title, #kind-sub, #empty-title, #empty-text, #filters, .ui-drawer, [data-brand], [data-brand-mark], input, select, textarea, dialog, .cart-fab";
+  const SKIP = "#product-grid, #chips, #result-count, #feed-status, #feed-sentinel, #empty-catalog, #year, #feature-bg, #feature-name, #feature-price, #feature-open, #spin, #kind-title, #kind-sub, #empty-title, #empty-text, #filters, .ui-drawer, [data-brand], [data-brand-mark], input, select, textarea, dialog, .cart-fab";
   const TEXT_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "A", "BUTTON", "SPAN", "STRONG", "SMALL", "LI", "EM", "B", "I", "LABEL", "LEGEND", "FIGCAPTION", "DT", "DD", "TD", "TH"]);
 
   let access = null; // { upload(file), save(site) } quando o administrador está logado
@@ -267,6 +267,11 @@
   function setAccess(admin, api) {
     access = admin ? api : null;
     toggle.hidden = !admin;
+    const entry = $("#admin-edit-site");
+    if (entry) {
+      entry.hidden = !admin;
+      entry.onclick = () => { $("#admin-dialog")?.close(); if (!editing) enter(); window.scrollTo({ top: 0 }); };
+    }
     if (!admin && editing) exit();
   }
 
