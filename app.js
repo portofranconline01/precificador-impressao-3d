@@ -877,7 +877,9 @@
     // Se ainda não há custos salvos, salva os da aba Custos e margem para o valor ficar registrado.
     if (grams && hours && !rates && !await saveRatesFromForm()) return;
     const calc = rates && grams && hours ? priceFor(grams, hours, rates) : null;
-    if (showPrice && !calc) return toast("Para mostrar o valor, informe gramas e horas da peça.");
+    // Peça com valor manual (ex.: crochê, sem gramas e horas) também pode mostrar o valor.
+    const hasManual = Number.isFinite(previous?.manualPrice);
+    if (showPrice && !calc && !hasManual) return toast("Para mostrar o valor, informe gramas e horas da peça ou um valor manual.");
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
       grams, hours, price: calc ? calc.price : null, showPrice, video, stock,
