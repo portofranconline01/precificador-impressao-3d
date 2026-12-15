@@ -281,7 +281,7 @@
     const data = {
       id: item.id, kind: kindOf(item), priceValue: showsPrice ? item.price : 0, stock: Number.isInteger(item.stock) ? item.stock : null,
       name: item.name, description: item.description || "", category: item.category || "",
-      photos, model3d: safeUrl(item.model3d || ""), video: safeUrl(item.video || ""), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
+      photos, model3d: safeUrl(item.model3d || ""), videos: videosOf(item), price: showsPrice ? money(item.price) : "", quote: quoteLink(item.name),
     };
     if (window.P3DView) window.P3DView.open(data);
     else if (photos[0]) window.open(photos[0], "_blank", "noopener");
@@ -442,7 +442,9 @@
     updateCoverPreview();
     updateModelField();
     $("#product-source").value = item.source || "";
-    $("#product-video").value = item.video || "";
+    $("#product-video").value = "";
+    formVideos = videosOf(item);
+    renderVideoList();
     $("#product-stock").value = Number.isInteger(item.stock) ? item.stock : "";
     updateSourceLink();
     $("#product-show-price").checked = !!item.showPrice;
@@ -523,6 +525,74 @@
     if (!formImages.includes(url)) formImages.push(url);
     updateCoverPreview();
     return true;
+  }
+
+  // Vídeos da peça: lista de links (YouTube, Vimeo ou .mp4) e arquivos enviados ao Supabase.
+  const MAX_VIDEOS = 4;
+  const VIDEO_TYPES = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
+  let formVideos = [];
+  function videosOf(item) {
+    const list = Array.isArray(item.videos) ? item.videos : (item.video ? [item.video] : []);
+    return list.map(url => safeUrl(url || "")).filter(Boolean).slice(0, MAX_VIDEOS);
+  }
+  function renderVideoList() {
+    const list = $("#video-list");
+    list.replaceChildren();
+    if (!formVideos.length) {
+      const empty = document.createElement("div");
+      empty.className = "photo-empty";
+      empty.textContent = "Sem vídeos";
+      list.append(empty);
+    }
+    formVideos.forEach((url, i) => {
+      const item = document.createElement("div");
+      item.className = "photo-item video-item";
+      const label = document.createElement("span");
+      label.className = "video-url";
+      label.textContent = `Vídeo ${i + 1}: ${url.replace(/^https?:\/\//, "").slice(0, 46)}`;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "photo-remove";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remover vídeo ${i + 1}`);
+      remove.addEventListener("click", () => { formVideos.splice(i, 1); renderVideoList(); });
+      item.append(label, remove);
+      list.append(item);
+    });
+  }
+  function addVideoUrl(raw) {
+    const url = safeUrl((raw || "").trim());
+    if (!url) return false;
+    if (formVideos.length >= MAX_VIDEOS) { toast(`Limite de ${MAX_VIDEOS} vídeos por modelo.`); return false; }
+    if (!formVideos.includes(url)) formVideos.push(url);
+    renderVideoList();
+    return true;
+  }
+  async function uploadVideo(file) {
+    const status = $("#product-video-status");
+    const button = $("#product-video-file").closest("label");
+    if (!currentAdmin || !db) return toast("Entre na área administrativa para enviar vídeos.");
+    if (!file) return;
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (!VIDEO_TYPES[ext]) return toast("Envie um vídeo MP4, WEBM ou MOV.");
+    if (file.size > 50 * 1024 * 1024) return toast("O vídeo passa de 50 MB. Comprima o arquivo ou use um link.");
+    if (formVideos.length >= MAX_VIDEOS) return toast(`Limite de ${MAX_VIDEOS} vídeos por modelo.`);
+    button.classList.add("is-busy");
+    status.textContent = "Enviando vídeo…";
+    try {
+      const path = `videos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await db.storage.from(COVER_BUCKET).upload(path, file, { contentType: VIDEO_TYPES[ext], cacheControl: "31536000", upsert: false });
+      if (error) throw error;
+      formVideos.push(db.storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl);
+      renderVideoList();
+      status.textContent = "Vídeo enviado. Clique em publicar ou salvar para aplicar no modelo.";
+      toast("Vídeo enviado.");
+    } catch (error) {
+      status.textContent = "Não foi possível enviar o vídeo: " + (error?.message || "erro desconhecido");
+    } finally {
+      button.classList.remove("is-busy");
+      $("#product-video-file").value = "";
+    }
   }
 
   function updateModelField() {
@@ -637,6 +707,9 @@
     updateSourceLink();
     formImages = [];
     formModel = "";
+    formVideos = [];
+    renderVideoList();
+    $("#product-video-status").textContent = "MP4, WEBM ou MOV até 50 MB, ou um link do YouTube, Vimeo ou arquivo .mp4.";
     updateCoverPreview();
     updateModelField();
     $("#product-image-status").textContent = "JPG, PNG, WEBP ou HEIC. Pode escolher várias de uma vez ou arrastar para cá.";
@@ -892,8 +965,9 @@
     const rawSource = $("#product-source").value.trim();
     const source = safeUrl(rawSource);
     const rawVideo = $("#product-video").value.trim();
-    const video = safeUrl(rawVideo);
-    if (rawVideo && !video) return toast("Use um link de vídeo válido (https).");
+    if (rawVideo && !addVideoUrl(rawVideo)) return toast("Use um link de vídeo válido (https).");
+    $("#product-video").value = "";
+    const videos = [...formVideos];
     const rawStock = $("#product-stock").value.trim();
     const stock = rawStock === "" ? null : Number(rawStock);
     if (stock !== null && !(Number.isInteger(stock) && stock >= 0 && stock <= 9999)) return toast("Estoque: use um número inteiro de 0 a 9999.");
@@ -916,7 +990,7 @@
     if (showPrice && !calc && !hasManual) return toast("Para mostrar o valor, informe gramas e horas da peça ou um valor manual.");
     const base = {
       id: editId || crypto.randomUUID(), name, description, category, image, images, model3d: formModel || "", source,
-      grams, hours, price: calc ? calc.price : null, showPrice, video, stock,
+      grams, hours, price: calc ? calc.price : null, showPrice, video: videos[0] || "", videos, stock,
       kind: $("#product-kind").value === "croche" ? "croche" : "3d",
       readyStock: $("#product-ready").checked, customizable: $("#product-custom").checked, onOffer: $("#product-offer").checked,
       createdAt: previous?.createdAt || new Date().toISOString(),
@@ -970,6 +1044,12 @@
   $("#product-image").addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); $("#photo-add-link").click(); } });
   $("#product-image-file").addEventListener("change", event => uploadCover(event.target.files));
   $("#product-model-file").addEventListener("change", event => uploadModel(event.target.files[0]));
+  $("#product-video-file").addEventListener("change", event => uploadVideo(event.target.files[0]));
+  $("#video-add-link").addEventListener("click", () => {
+    if (addVideoUrl($("#product-video").value)) $("#product-video").value = "";
+    else if ($("#product-video").value.trim()) toast("Use um link de vídeo válido (https).");
+  });
+  $("#product-video").addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); $("#video-add-link").click(); } });
   $("#product-model-remove").addEventListener("click", () => { formModel = ""; updateModelField(); });
   // Também aceita arrastar a foto para o quadro da capa.
   const coverBox = $(".cover-box");

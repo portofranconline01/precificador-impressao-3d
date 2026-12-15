@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=57">
+  <link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -338,7 +338,20 @@
             <label>Página original do modelo (uso interno)<input id="product-source" type="url" placeholder="https://makerworld.com/..." aria-label="Link da página original do modelo"></label>
             <a id="product-source-open" class="product-source" href="#" target="_blank" rel="noopener" hidden>Abrir página do modelo ↗</a>
             <label>Unidades em estoque (pronta entrega)<input id="product-stock" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="Vazio = sob encomenda" aria-label="Unidades em estoque"></label>
-            <label>Vídeo da peça (opcional, vitrine)<input id="product-video" type="url" placeholder="Link do YouTube, Vimeo ou arquivo .mp4" aria-label="Link do vídeo da peça"></label>
+            <div class="cover-field">
+              <span class="cover-title">Vídeos da peça <small class="muted">opcional · até 4 vídeos</small></span>
+              <div class="cover-box">
+                <div class="photo-list video-list" id="video-list"></div>
+                <div class="cover-actions">
+                  <label class="button button-outline cover-button">Enviar vídeo ⬆<input id="product-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden></label>
+                  <small id="product-video-status" class="muted">MP4, WEBM ou MOV até 50 MB, ou um link do YouTube, Vimeo ou arquivo .mp4.</small>
+                  <div class="cover-link-row">
+                    <label class="cover-link">Ou cole o link do vídeo<input id="product-video" type="url" placeholder="https://..." aria-label="Link do vídeo da peça"></label>
+                    <button type="button" class="button button-outline button-small" id="video-add-link">Adicionar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="price-toggle">
               <label class="check-row"><input id="product-show-price" type="checkbox"> Mostrar valor na vitrine</label>
               <div class="admin-fields price-inputs">
@@ -415,9 +428,9 @@
   <script src="config.js?v=4"></script>
   <script src="vitrine-ui.js?v=12"></script>
   <script src="site-content.js?v=3"></script>
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=41"></script>
   <script src="scroll-reveal.js?v=2"></script>
   <script src="scroll-scene.js?v=2"></script>
-  <script type="module" src="product-view.js?v=8"></script>
+  <script type="module" src="product-view.js?v=9"></script>
 </body>
 </html>

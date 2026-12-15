@@ -289,14 +289,39 @@ function videoPlayer(url) {
   return "";
 }
 
+// Vídeos da peça: o primeiro abre; quando há mais de um, botões trocam de vídeo.
+let videoIndex = 0;
+function playableVideos() {
+  return (current?.videos || []).filter(url => videoPlayer(url));
+}
+
+function renderVideo(videoBox) {
+  const list = playableVideos();
+  videoIndex = Math.min(videoIndex, list.length - 1);
+  videoBox.innerHTML = videoPlayer(list[videoIndex] || "");
+  if (list.length > 1) {
+    const picker = document.createElement("div");
+    picker.className = "pv-video-picker";
+    list.forEach((_, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = i === videoIndex ? "is-active" : "";
+      btn.textContent = `Vídeo ${i + 1}`;
+      btn.addEventListener("click", () => { videoIndex = i; renderVideo(videoBox); });
+      picker.append(btn);
+    });
+    videoBox.append(picker);
+  }
+}
+
 function setMode(next) {
-  const wantVideo = next === "video" && current.video && videoPlayer(current.video);
+  const wantVideo = next === "video" && playableVideos().length > 0;
   mode = wantVideo ? "video" : next === "3d" && current.model3d ? "3d" : "photos";
   dialog.classList.toggle("is-video", mode === "video");
   const videoBox = $(".pv-video", dialog);
   if (mode === "video") {
     stop3D();
-    videoBox.innerHTML = videoPlayer(current.video);
+    renderVideo(videoBox);
     videoBox.hidden = false;
     dialog.querySelectorAll(".pv-tabs button").forEach(b => b.classList.toggle("is-active", b.dataset.mode === "video"));
     hint.textContent = "";
@@ -346,6 +371,7 @@ function renderThumbs() {
 
 function open(data) {
   current = { ...data, photos: data.photos || [] };
+  videoIndex = 0;
   index = 0;
   buyQty = 1;
   buy.hidden = !(current.id && current.priceValue > 0);
@@ -369,7 +395,7 @@ function open(data) {
   }
   $(".pv-quote", dialog).href = current.quote;
   dialog.classList.toggle("has-3d", !!current.model3d);
-  const hasVideo = !!(current.video && videoPlayer(current.video));
+  const hasVideo = playableVideos().length > 0;
   $(".pv-tabs [data-mode=\"video\"]", dialog).hidden = !hasVideo;
   dialog.classList.toggle("has-photos", current.photos.length > 0);
   dialog.classList.toggle("single-photo", current.photos.length < 2);

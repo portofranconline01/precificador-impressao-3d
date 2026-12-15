@@ -1638,3 +1638,9 @@ html.se-on img[data-se]:hover { filter: brightness(.92); }
 
 /* Botão "Editar o site" dentro da área administrativa */
 #admin-edit-site[hidden] { display: none; }
+
+/* Vários vídeos por peça */
+.video-item .video-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.pv-video-picker { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 2; }
+.pv-video-picker button { border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.pv-video-picker button.is-active { background: #fff; color: #2b2d42; }
