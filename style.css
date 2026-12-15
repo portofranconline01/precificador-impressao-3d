@@ -1526,3 +1526,22 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .kind-tab { padding: 10px 20px; border: 1.5px solid var(--rh-primary); border-radius: 999px; background: #fff; color: var(--rh-primary); font: inherit; font-weight: 700; cursor: pointer; }
 .kind-tab.is-active { background: var(--rh-primary); color: #fff; }
 .kind-tab:focus-visible { outline: 3px solid #ffb84d; outline-offset: 2px; }
+/* Escolha de tipo na página inicial: cartões grandes 3D e Crochê */
+.kind-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 28px 5vw; }
+.kind-card { display: grid; gap: 8px; align-content: start; min-height: 180px; padding: 28px; border: 0; border-radius: 22px; text-align: left; font: inherit; cursor: pointer; }
+.kind-card:focus-visible { outline: 3px solid #ffb84d; outline-offset: 3px; }
+.kind-card-3d { background: #2b2d42; color: #fff; }
+.kind-card-croche { background: #f4e5d6; color: #6b3f2a; }
+.kind-eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.kind-card strong { font-size: clamp(20px, 3vw, 30px); line-height: 1.15; }
+.kind-cta { margin-top: auto; padding-top: 8px; font-weight: 700; }
+.kind-head { text-align: center; margin: 8px 0 14px; }
+.kind-title { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4vw, 44px); font-weight: 400; }
+.kind-sub { margin: 6px auto 0; max-width: 620px; color: var(--rh-muted); }
+.kind-croche #colecao { background: #faf4ec; }
+.kind-croche #categorias { display: none; }
+.kind-croche .kind-title { font-style: italic; color: #6b3f2a; }
+@media (max-width: 700px) {
+  .kind-switch { grid-template-columns: 1fr; padding: 20px 16px; }
+  .kind-card { min-height: 140px; padding: 22px; }
+}

@@ -27,10 +27,19 @@
   const KIND_INTRO = { "3d": "Peças impressas em 3D", croche: "Peças de crochê" };
   const KIND_DESC = { "3d": "Modelo produzido em impressão 3D.", croche: "Peça feita à mão em crochê." };
   const KIND_FACT = { "3d": "Impresso em 3D camada a camada", croche: "Feito à mão, ponto a ponto" };
+  const KIND_HEAD = {
+    "3d": ["Impressão 3D", "Modelos prontos e personalizados, feitos sob encomenda."],
+    croche: ["Crochê", "Peças feitas à mão, uma a uma. Escolha, adicione à sacola e finalize ali."],
+  };
   function setKind(kind) {
     if (kind === activeKind) return;
     activeKind = kind;
     activeCategory = "";
+    document.body.classList.toggle("kind-croche", kind === "croche");
+    $("#kind-title").textContent = KIND_HEAD[kind][0];
+    $("#kind-sub").textContent = KIND_HEAD[kind][1];
+    $("#empty-title").textContent = kind === "croche" ? "Peças de crochê em breve." : "Novos modelos estão a caminho.";
+    $("#empty-text").textContent = kind === "croche" ? "As peças feitas à mão aparecerão aqui." : "Os modelos disponíveis e seus valores aparecerão aqui.";
     document.querySelectorAll(".kind-tab").forEach(t => {
       const on = t.dataset.kind === kind;
       t.classList.toggle("is-active", on);
@@ -39,6 +48,11 @@
     renderProducts();
   }
   document.querySelectorAll(".kind-tab").forEach(t => t.addEventListener("click", () => setKind(t.dataset.kind)));
+  // Cartões grandes na página inicial: trocam a vitrine e levam até as peças.
+  document.querySelectorAll("[data-kind-go]").forEach(b => b.addEventListener("click", () => {
+    setKind(b.dataset.kindGo);
+    $("#colecao").scrollIntoView({ behavior: "smooth" });
+  }));
   let featuredItem = null;
   let currentAdmin = null;
   let editId = null;

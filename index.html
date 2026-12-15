@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=50">
+  <link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
   <div class="rh-announce" role="region" aria-label="Benefícios">
@@ -76,6 +76,19 @@
       </div>
     </section>
 
+    <section class="kind-switch" aria-label="Escolha o tipo de peça">
+      <button type="button" class="kind-card kind-card-3d" data-kind-go="3d">
+        <span class="kind-eyebrow">Impressão 3D</span>
+        <strong>Modelos prontos e personalizados</strong>
+        <span class="kind-cta">Ver peças 3D →</span>
+      </button>
+      <button type="button" class="kind-card kind-card-croche" data-kind-go="croche">
+        <span class="kind-eyebrow">Artesanato</span>
+        <strong>Crochê feito à mão</strong>
+        <span class="kind-cta">Ver peças de crochê →</span>
+      </button>
+    </section>
+
     <section class="rh-cats" id="categorias" aria-label="Categorias">
       <button type="button" class="rh-cat" data-search="decor">Decoração</button>
       <button type="button" class="rh-cat" data-search="person">Personagens</button>
@@ -86,6 +99,10 @@
     </section>
 
     <section class="rh-catalog" id="colecao" aria-label="Modelos">
+      <header class="kind-head">
+        <h2 class="kind-title" id="kind-title">Impressão 3D</h2>
+        <p class="kind-sub" id="kind-sub">Modelos prontos e personalizados, feitos sob encomenda.</p>
+      </header>
       <div class="kind-tabs" role="tablist" aria-label="Tipo de peça">
         <button type="button" class="kind-tab is-active" role="tab" aria-selected="true" data-kind="3d">Impressão 3D</button>
         <button type="button" class="kind-tab" role="tab" aria-selected="false" data-kind="croche">Crochê</button>
@@ -114,8 +131,8 @@
         <div class="feed-sentinel" id="feed-sentinel" aria-hidden="true"></div>
         <div class="empty-state" id="empty-catalog">
           <div class="empty-symbol"><span data-brand-mark>PF</span><span>·</span></div>
-          <h3>Novos modelos estão a caminho.</h3>
-          <p>Os modelos disponíveis e seus valores aparecerão aqui.</p>
+          <h3 id="empty-title">Novos modelos estão a caminho.</h3>
+          <p id="empty-text">Os modelos disponíveis e seus valores aparecerão aqui.</p>
         </div>
       </div>
 
@@ -372,7 +389,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=4"></script>
   <script src="vitrine-ui.js?v=12"></script>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
   <script type="module" src="product-view.js?v=8"></script>
 </body>
 </html>
