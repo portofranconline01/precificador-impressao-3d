@@ -1550,3 +1550,21 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
 .sr-on .sr.sr-l { translate: -34px 0; }
 .sr-on .sr.sr-z { translate: none; scale: .92; }
 .sr-on .sr.sr-show { opacity: 1; translate: none; scale: none; }
+/* Início: cartões de segmento com foto, título sobre a imagem */
+.kind-card { position: relative; display: block; isolation: isolate; overflow: hidden; min-height: 300px; padding: 0; color: #fff; }
+.kind-card-3d { background: #2b2d42; }
+.kind-card-croche { background: #6b3f2a; }
+.kind-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.kind-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(43,33,29,0) 30%, rgba(43,33,29,.88) 100%); }
+.kind-card:hover .kind-photo { transform: scale(1.04); }
+.kind-body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: 26px 28px; }
+.kind-card strong { font-size: clamp(22px, 3.2vw, 34px); line-height: 1.1; text-transform: uppercase; }
+.kind-card-croche strong { text-transform: none; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; }
+.kind-card .kind-cta { margin-top: 6px; padding-top: 0; }
+@media (max-width: 700px) { .kind-card { min-height: 240px; } .kind-body { padding: 20px; } }
+
+/* Rodapé na cor marrom da marca (em vez do azul) */
+footer.rh-footer { background: var(--rh-primary); color: #fff; border-top: 0; }
+footer.rh-footer strong, footer.rh-footer .footer-copy, footer.rh-footer .footer-copy span { color: #fff; }
+footer.rh-footer p { color: #ffffffd9; }
+footer.rh-footer .rh-footer-links a, footer.rh-footer .rh-link { color: #fff; }
