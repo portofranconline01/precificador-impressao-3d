@@ -777,6 +777,7 @@
       ? docs.catalogo.items.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && (p.price === null || (Number.isFinite(p.price) && p.price >= 0 && p.price < 10000000))).slice(0, 2000).map(withoutSource)
       : [];
     if (docs.configuracoes && typeof docs.configuracoes.brand === "string") { settings = docs.configuracoes; applyBrand(); }
+    window.P3DSite?.apply(settings.site || {});
     if (currentAdmin) await loadSources();
     await loadRates();
     if (currentAdmin) applyPrices();
@@ -799,6 +800,7 @@
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
     if (admin) { fillRatesForm(); renderPieceCosts(); }
+    window.P3DSite?.setAccess(admin, { upload: file => uploadOnePhoto(file), save: saveSite });
     renderProducts();
   }
 
@@ -1100,13 +1102,25 @@
     const brand = $("#brand-name").value.trim().slice(0, 60) || "Porto Franco Online";
     const social = [$("#social-one").value.trim(), $("#social-two").value.trim()];
     if (social.some(url => url && !safeUrl(url))) return toast("Use links de redes sociais válidos.");
-    const next = { brand, social };
+    // Mantém o conteúdo editado do site (settings.site) ao salvar a identidade.
+    const next = { ...settings, brand, social };
     const { error } = await db.from(dbConfig.table).upsert({ id: "configuracoes", data: next });
     if (error) return toast("Não foi possível salvar as configurações.");
     settings = next;
     applyBrand();
     toast("Identidade atualizada.");
   });
+
+  // Salva o conteúdo editado do site (textos, fotos e links) junto com a identidade.
+  async function saveSite(site) {
+    if (!currentAdmin) { toast("Entre com uma conta administradora."); return false; }
+    const next = { ...settings, site };
+    const { error } = await db.from(dbConfig.table).upsert({ id: "configuracoes", data: next });
+    if (error) { toast("Não foi possível salvar o site. Confira seu acesso."); return false; }
+    settings = next;
+    toast("Site atualizado.");
+    return true;
+  }
 
   // Carrega o próximo bloco quando o sentinela entra na tela.
   if ("IntersectionObserver" in window) {
