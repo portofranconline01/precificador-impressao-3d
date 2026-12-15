@@ -152,6 +152,15 @@ button { cursor: pointer; }
 .product-delete, .product-edit { position: absolute; top: 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); padding: 5px 12px; font: 600 13px var(--body); }
 .product-delete { right: 12px; }
 .product-edit { right: 56px; }
+.painel-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.painel-card { display: grid; gap: 6px; padding: 14px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+.painel-card span { font: 600 12px var(--body); color: var(--muted, #6b5f57); }
+.painel-card strong { font: 600 26px var(--display); }
+.painel-aviso { padding: 10px 14px; border-radius: 12px; background: #fff1e6; border: 2px solid var(--accent); font: 600 14px var(--body); }
+.painel-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 16px; }
+.painel-list { display: grid; gap: 10px; }
+.painel-order { display: grid; gap: 4px; padding: 12px 14px; border: 2px solid #2b2d4222; border-radius: 12px; background: #fff; }
+.painel-order p { margin: 0; font-size: 14px; }
 .product-photo { position: absolute; left: 12px; bottom: 12px; z-index: 2; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); padding: 5px 12px; font: 600 13px var(--body); box-shadow: 0 4px 14px #2b2d4226; }
 .product-info { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; }
 .product-info h3 { font: 600 24px var(--display); margin: 0; }

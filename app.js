@@ -934,6 +934,7 @@
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
     window.P3DSite?.setAccess(admin, { upload: file => uploadOnePhoto(file), uploadVideo: file => storeVideo(file), save: saveSite });
+    window.P3DPainel?.setAccess(admin, db);
     if (admin) { fillRatesForm(); renderPieceCosts(); }
     renderProducts();
   }
@@ -975,7 +976,7 @@
   function openAdmin() {
     renderSettings();
     applyAccess();
-    selectTab("vitrine");
+    selectTab("painel");
     $("#admin-dialog").showModal();
   }
 
@@ -1275,4 +1276,5 @@
   renderProducts();
   applyAccess();
   loadData().catch(() => toast("Não foi possível carregar a coleção compartilhada."));
+  window.P3DPainel?.visita(db).catch(() => {});
 })();

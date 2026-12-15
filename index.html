@@ -294,12 +294,15 @@
 
       <div id="admin-editor" hidden>
         <div class="tabs" role="tablist">
-          <button type="button" class="tab is-active" data-tab="vitrine" role="tab">Modelos</button>
+          <button type="button" class="tab is-active" data-tab="painel" role="tab">Painel</button>
+          <button type="button" class="tab" data-tab="vitrine" role="tab">Modelos</button>
           <button type="button" class="tab" data-tab="custos" role="tab">Custos e margem</button>
           <button type="button" class="tab" data-tab="identidade" role="tab">Identidade</button>
         </div>
 
-        <div class="tab-panel" data-panel="vitrine">
+        <div class="tab-panel" data-panel="painel" id="painel-panel"></div>
+
+        <div class="tab-panel" data-panel="vitrine" hidden>
           <h3 id="product-heading">Adicionar modelo</h3>
           <form id="product-form">
             <label>Tipo de peça<select id="product-kind" aria-label="Tipo de peça"><option value="3d">Impressão 3D</option><option value="croche">Crochê</option></select></label>
@@ -422,7 +425,8 @@
   <script src="config.js?v=4"></script>
   <script src="vitrine-ui.js?v=12"></script>
   <script src="site-content.js?v=5"></script>
-  <script src="app.js?v=45"></script>
+  <script src="admin-painel.js?v=1"></script>
+  <script src="app.js?v=46"></script>
   <script src="scroll-reveal.js?v=2"></script>
   <script src="scroll-scene.js?v=3"></script>
   <script type="module" src="product-view.js?v=9"></script>
