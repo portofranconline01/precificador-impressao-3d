@@ -1545,3 +1545,8 @@ dialog.is-video .pv-photo, dialog.is-video .pv-nav, dialog.is-video .pv-canvas, 
   .kind-switch { grid-template-columns: 1fr; padding: 20px 16px; }
   .kind-card { min-height: 140px; padding: 22px; }
 }
+/* Efeitos ao rolar (scroll-reveal.js): sobem com fade, laterais deslizam, cartões crescem */
+.sr-on .sr { opacity: 0; translate: 0 28px; transition: opacity .7s ease, translate .7s cubic-bezier(.2,.7,.2,1), scale .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--sr-d, 0s); }
+.sr-on .sr.sr-l { translate: -34px 0; }
+.sr-on .sr.sr-z { translate: none; scale: .92; }
+.sr-on .sr.sr-show { opacity: 1; translate: none; scale: none; }
