@@ -394,6 +394,8 @@
     $("#feature-name").textContent = item.name;
     const showsPrice = Number.isFinite(item.price) && (!currentAdmin || item.showPrice);
     $("#feature-price").textContent = showsPrice ? money(item.price) : "Sob orçamento";
+    // Peça com arquivo 3D abre girando em 360°.
+    open.textContent = safeUrl(item.model3d || "") ? "Ver em 360°" : "Ver modelo";
     open.hidden = false;
   }
   $("#feature-open").addEventListener("click", () => { if (featuredItem) openProductView(featuredItem); });

@@ -73,4 +73,24 @@
   };
   window.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(sweep); }, { passive: true });
   setTimeout(sweep, 300);
+  // Profundidade ao rolar: as fotos da página inicial crescem e se aproximam conforme chegam ao centro da tela.
+  const depthImages = [...document.querySelectorAll(".rh-feature-img img, .kind-photo")];
+  let depthFrame = 0;
+  const depth = () => {
+    depthFrame = 0;
+    const vh = window.innerHeight;
+    depthImages.forEach(img => {
+      const r = img.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      // p vai de -1 (saindo por cima) a 1 (entrando por baixo); 0 quando a imagem está no centro.
+      const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
+      img.style.scale = (1 + (1 - Math.abs(p)) * 0.07).toFixed(3);
+      img.style.translate = `0 ${(-p * 14).toFixed(1)}px`;
+    });
+  };
+  if (depthImages.length) {
+    window.addEventListener("scroll", () => { if (!depthFrame) depthFrame = requestAnimationFrame(depth); }, { passive: true });
+    window.addEventListener("resize", depth);
+    depth();
+  }
 })();
