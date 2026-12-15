@@ -217,7 +217,15 @@
       edit.className = "product-edit";
       edit.type = "button";
       edit.textContent = "Editar";
-      edit.addEventListener("click", () => fillProductForm(item));
+      edit.addEventListener("click", event => {
+        event.stopPropagation();
+        fillProductForm(item);
+        // Abre a área administrativa já na aba da vitrine, com o formulário preenchido.
+        selectTab("vitrine");
+        const dialog = $("#admin-dialog");
+        if (!dialog.open) dialog.showModal();
+        $("#product-form").scrollIntoView({ block: "start" });
+      });
       const del = document.createElement("button");
       del.className = "product-delete";
       del.type = "button";
