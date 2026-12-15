@@ -379,7 +379,6 @@
     }
     loadMore();
     renderFeature();
-    renderSpin();
   }
 
   // Cena de destaque: usa a primeira peça com foto cadastrada.
@@ -401,34 +400,6 @@
   }
   $("#feature-open").addEventListener("click", () => { if (featuredItem) openProductView(featuredItem); });
 
-  // Seção "Gire as peças em 360°": peças com arquivo 3D aparecem primeiro.
-  function renderSpin() {
-    const list = products
-      .filter(p => productImages(p).length)
-      .sort((a, b) => Number(!!safeUrl(b.model3d || "")) - Number(!!safeUrl(a.model3d || "")))
-      .slice(0, 6);
-    const section = $("#spin");
-    const grid = $("#spin-grid");
-    section.hidden = !list.length;
-    grid.replaceChildren();
-    list.forEach(item => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "spin-card";
-      const img = document.createElement("img");
-      img.src = productImages(item)[0];
-      img.alt = item.name;
-      img.loading = "lazy";
-      const tag = document.createElement("i");
-      tag.className = "spin-tag";
-      tag.textContent = safeUrl(item.model3d || "") ? "360°" : "Fotos";
-      const name = document.createElement("span");
-      name.textContent = item.name;
-      card.append(img, tag, name);
-      card.addEventListener("click", () => openProductView(item));
-      grid.append(card);
-    });
-  }
 
   function fillProductForm(item) {
     editId = item.id;

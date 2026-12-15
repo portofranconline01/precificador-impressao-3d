@@ -1618,18 +1618,6 @@ html.se-on img[data-se]:hover { filter: brightness(.92); }
   .scene-text { text-align: center; }
 }
 
-/* Seção 360° da página inicial */
-.spin-360 { max-width: 1200px; margin: 0 auto; padding: 64px 20px; }
-.spin-360[hidden] { display: none; }
-.spin-head { margin-bottom: 26px; }
-.spin-eyebrow { font: 600 13px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--rh-primary, #b0715f); }
-.spin-head h2 { font: 700 clamp(28px, 4vw, 44px)/1.1 var(--display); margin: 8px 0 0; }
-.spin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
-.spin-card { position: relative; border: 0; padding: 0; background: #fff; border-radius: 18px; overflow: hidden; cursor: pointer; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-.spin-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; transition: transform .6s; }
-.spin-card:hover img { transform: scale(1.06) rotate(-3deg); }
-.spin-card span { display: block; padding: 12px 14px; font-weight: 600; }
-.spin-tag { position: absolute; top: 10px; left: 10px; background: var(--rh-primary, #b0715f); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) {
   .scroll-scene { height: auto; }
   .scene-stick { position: relative; height: auto; padding: 100px 28px; }
