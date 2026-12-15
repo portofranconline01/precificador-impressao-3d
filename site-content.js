@@ -73,6 +73,13 @@
     el.insertBefore(frag, ref);
   }
 
+  function applyOne(item, value) {
+    if (value === undefined || value === null) return;
+    if (item.type === "text") setText(item.el, value);
+    if (item.type === "img") { item.el.src = value; item.el.removeAttribute("srcset"); }
+    if (item.type === "href") item.el.href = value;
+  }
+
   // Valor original de cada item (antes de qualquer alteração), para voltar ao padrão quando um valor não está salvo.
   const originals = new Map();
   const valueOf = item => (item.type === "text" ? textOf(item.el) : item.type === "img" ? item.el.getAttribute("src") : item.el.getAttribute("href"));
