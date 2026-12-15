@@ -1,6 +1,6 @@
 // Edição do site pelo administrador: textos, fotos e links da vitrine.
-// Com o administrador logado aparece o botão "Editar site". No modo edição, cada texto, foto ou link
-// fica destacado; clicar abre um campo para trocar. As mudanças só valem para o público ao clicar em "Salvar no site".
+// Com o administrador logado aparece o botão "Editar site". No modo edição, o texto é escrito no próprio lugar,
+// clicar numa foto troca a imagem e Shift+clique num link troca o endereço. As mudanças só valem para o público ao clicar em "Salvar no site".
 // Os valores ficam em configuracoes.data.site, com chaves geradas pela posição do elemento na página.
 (() => {
   "use strict";
@@ -14,7 +14,6 @@
   let editing = false;
   let saved = {};   // conteúdo publicado
   let draft = {};   // alterações ainda não salvas
-  let active = null; // elemento aberto no editor
 
   // Chave estável: caminho de tags e posições (sem classes, que mudam com animações).
   function keyOf(el) {
@@ -96,6 +95,7 @@
   }
 
   // ---------- Barra e editor ----------
+  const HINT = "Modo edição: clique no texto para escrever e na foto para trocar. Shift+clique num link para trocar o endereço.";
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "se-toggle";
@@ -105,39 +105,47 @@
   const bar = document.createElement("div");
   bar.className = "se-bar";
   bar.hidden = true;
-  bar.innerHTML = `<span class="se-count">Modo edição: clique em um texto, foto ou botão para trocar.</span>
+  bar.innerHTML = `<span class="se-count">${HINT}</span>
     <div class="se-bar-actions"><button type="button" class="se-scene-open">Fotos e vídeos</button><button type="button" class="se-discard">Descartar</button><button type="button" class="se-save">Salvar no site</button><button type="button" class="se-exit">Sair</button></div>`;
 
-  const dialog = document.createElement("dialog");
-  dialog.className = "se-dialog";
-  dialog.innerHTML = `<form method="dialog" class="se-form">
-    <h3 class="se-title">Editar</h3>
-    <label class="se-field se-text-field">Texto<textarea class="se-text" rows="3"></textarea></label>
-    <label class="se-field se-href-field">Link (endereço)<input class="se-href" type="text" placeholder="https://..."></label>
-    <div class="se-field se-img-field">
-      <img class="se-preview" alt="">
-      <label class="se-file-label">Trocar foto<input class="se-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" hidden></label>
-      <label class="se-field">ou cole o link da imagem<input class="se-src" type="url" placeholder="https://..."></label>
-      <small class="se-status"></small>
-    </div>
-    <div class="se-actions"><button type="button" class="se-cancel">Cancelar</button><button type="button" class="se-apply">Aplicar</button></div>
-  </form>`;
+  // Seletor de arquivo escondido: clicar numa foto da página abre direto a escolha da nova imagem.
+  const photoInput = document.createElement("input");
+  photoInput.type = "file";
+  photoInput.accept = "image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif";
+  photoInput.hidden = true;
+  document.body.append(toggle, bar, photoInput);
+  let photoTarget = null;
 
-  document.body.append(toggle, bar, dialog);
-
-  const count = () => Object.keys(draft).filter(k => draft[k] !== saved[k]).length;
+  // Alteração = valor do rascunho diferente do salvo (ou do original da página).
+  const changedValue = k => draft[k] !== (saved[k] ?? originals.get(k));
+  const count = () => Object.keys(draft).filter(changedValue).length;
   function refreshBar() {
     const n = count();
     bar.querySelector(".se-count").textContent = n
       ? `${n} ${n === 1 ? "alteração não salva" : "alterações não salvas"}. Salve para publicar no site.`
-      : "Modo edição: clique em um texto, foto ou botão para trocar.";
+      : HINT;
     bar.querySelector(".se-save").disabled = n === 0;
     bar.querySelector(".se-discard").disabled = n === 0;
   }
 
+  function clearEditables() {
+    document.querySelectorAll("[data-se], [data-se-link]").forEach(el => {
+      el.removeAttribute("data-se");
+      el.removeAttribute("data-se-link");
+      el.removeAttribute("contenteditable");
+    });
+  }
+
+  // Marca cada texto (editável no lugar), foto e link da página.
   function markEditables() {
-    document.querySelectorAll("[data-se]").forEach(el => { el.removeAttribute("data-se"); });
-    editables().forEach(item => item.el.setAttribute("data-se", item.type));
+    clearEditables();
+    editables().forEach(item => {
+      if (item.type === "href") item.el.dataset.seLink = "1";
+      else {
+        item.el.dataset.se = item.type;
+        if (item.type === "text") item.el.contentEditable = "true";
+      }
+    });
   }
 
   function enter() {
@@ -152,102 +160,100 @@
   function exit() {
     editing = false;
     document.documentElement.classList.remove("se-on");
-    document.querySelectorAll("[data-se]").forEach(el => el.removeAttribute("data-se"));
+    clearEditables();
     bar.hidden = true;
     toggle.textContent = "Editar site";
     // Desfaz alterações não salvas na tela.
     apply(saved);
   }
 
-  // Clique no modo edição: abre o editor do item, sem acionar o botão ou link.
+  // Modo edição: a página não navega nem dispara botões. Foto abre a troca; Shift+clique num link troca o endereço.
   document.addEventListener("click", event => {
     if (!editing) return;
     const target = event.target;
     if (target.closest(".se-toggle, .se-bar, dialog")) return;
-    const hit = target.closest("[data-se]");
-    if (!hit && target.closest(SCOPE)) { event.preventDefault(); event.stopPropagation(); return; }
-    if (!hit) return;
+    if (!target.closest(SCOPE)) return;
     event.preventDefault();
-    event.stopPropagation();
-    open(hit);
+    const photo = target.closest('[data-se="img"]');
+    if (photo) {
+      event.stopPropagation();
+      if (!access) return;
+      photoTarget = photo;
+      photoInput.click();
+      return;
+    }
+    const link = target.closest("[data-se-link]");
+    if (event.shiftKey && link) editLink(link);
   }, true);
 
-  function open(el) {
-    const item = editables().find(i => i.el === el);
-    if (!item) return;
-    active = item;
-    const hrefKey = el.tagName === "A" ? `href:${keyOf(el)}` : null;
-    const f = s => dialog.querySelector(s);
-    f(".se-title").textContent = item.type === "img" ? "Trocar foto" : el.tagName === "A" ? "Editar botão ou link" : "Editar texto";
-    f(".se-text-field").hidden = item.type !== "text" && !(el.tagName === "A" && hasDirectText(el));
-    f(".se-text").value = item.type === "text" ? (draft[item.key] ?? textOf(el)) : (draft[item.key] ?? textOf(el));
-    f(".se-href-field").hidden = !hrefKey;
-    f(".se-href").value = hrefKey ? (draft[hrefKey] ?? el.getAttribute("href")) : "";
-    f(".se-img-field").hidden = item.type !== "img";
-    if (item.type === "img") {
-      f(".se-preview").src = draft[item.key] ?? el.src;
-      f(".se-src").value = "";
-      f(".se-status").textContent = "";
+  // Texto: o que é digitado entra no rascunho na hora.
+  document.addEventListener("input", event => {
+    if (!editing) return;
+    const el = event.target.closest?.('[data-se="text"]');
+    if (!el) return;
+    draft[`txt:${keyOf(el)}`] = textOf(el);
+    refreshBar();
+  });
+  // Enter quebra a linha (vira <br>), sem criar blocos novos.
+  document.addEventListener("keydown", event => {
+    if (!editing || event.key !== "Enter" || !event.target.closest?.('[data-se="text"]')) return;
+    event.preventDefault();
+    document.execCommand("insertLineBreak");
+  });
+  // Colar entra só como texto simples.
+  document.addEventListener("paste", event => {
+    if (!editing || !event.target.closest?.('[data-se="text"]')) return;
+    event.preventDefault();
+    const text = (event.clipboardData?.getData("text/plain") || "").replace(/\s*\n+\s*/g, " ");
+    document.execCommand("insertText", false, text);
+  });
+  // Ao sair do texto: se ficou vazio, volta ao original.
+  document.addEventListener("focusout", event => {
+    if (!editing) return;
+    const el = event.target.closest?.('[data-se="text"]');
+    if (!el) return;
+    const key = `txt:${keyOf(el)}`;
+    if (!textOf(el).trim()) {
+      el.prepend(document.createTextNode("x"));
+      setText(el, originals.get(key) ?? "");
     }
-    dialog.showModal();
-  }
-
-  dialog.querySelector(".se-cancel").addEventListener("click", () => dialog.close());
-  dialog.querySelector(".se-apply").addEventListener("click", () => {
-    if (!active) return dialog.close();
-    const { el, type, key } = active;
-    if (type === "img") {
-      const src = dialog.querySelector(".se-src").value.trim();
-      if (src) {
-        if (!/^https?:\/\//i.test(src)) { dialog.querySelector(".se-status").textContent = "Use um link que comece com https://"; return; }
-        draft[key] = src;
-      }
-    } else {
-      const text = dialog.querySelector(".se-text").value;
-      if (!dialog.querySelector(".se-text-field").hidden) draft[`txt:${keyOf(el)}`] = text.trim() || textOf(el);
-      if (el.tagName === "A" && dialog.querySelector(".se-href-field").hidden === false) {
-        const href = dialog.querySelector(".se-href").value.trim();
-        if (href) draft[`href:${keyOf(el)}`] = href;
-      }
-    }
-    applyDraft(el, type);
-    dialog.close();
+    draft[key] = textOf(el);
     refreshBar();
   });
 
-  // Mostra na tela o que foi escrito no rascunho, sem salvar ainda.
-  function applyDraft(el, type) {
-    const k = type === "img" ? `img:${keyOf(el)}` : type === "href" ? `href:${keyOf(el)}` : `txt:${keyOf(el)}`;
-    if (draft[k] === undefined) return;
-    if (type === "img") el.src = draft[k];
-    else if (type === "href") el.href = draft[k];
-    else setText(el, draft[k]);
-    if (el.tagName === "A") {
-      const h = draft[`href:${keyOf(el)}`];
-      if (h) el.href = h;
-    }
+  function setPhoto(el, url) {
+    el.src = url;
+    el.removeAttribute("srcset");
   }
 
-  dialog.querySelector(".se-file").addEventListener("change", async event => {
-    const file = event.target.files?.[0];
-    if (!file || !active || !access) return;
-    const status = dialog.querySelector(".se-status");
-    status.textContent = "Enviando foto…";
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files[0];
+    const el = photoTarget;
+    photoTarget = null;
+    photoInput.value = "";
+    if (!file || !el || !access) return;
+    bar.querySelector(".se-count").textContent = "Enviando foto…";
     try {
       const url = await access.upload(file);
-      dialog.querySelector(".se-preview").src = url;
-      dialog.querySelector(".se-src").value = url;
-      status.textContent = "Foto enviada. Clique em Aplicar.";
+      draft[`img:${keyOf(el)}`] = url;
+      setPhoto(el, url);
     } catch (err) {
-      status.textContent = err.message || "Não foi possível enviar a foto.";
+      alert(err.message || "Não foi possível enviar a foto.");
+    } finally {
+      refreshBar();
     }
   });
 
-  // Mesmo que o campo de link seja preenchido sem apertar Enter, a foto segue o link.
-  dialog.querySelector(".se-src").addEventListener("change", event => {
-    const src = event.target.value.trim();
-    if (/^https?:\/\//i.test(src)) dialog.querySelector(".se-preview").src = src;
-  });
+  function editLink(el) {
+    const key = `href:${keyOf(el)}`;
+    const value = window.prompt("Endereço do link (começando com https://)", draft[key] ?? el.getAttribute("href") ?? "");
+    if (value === null) return;
+    const href = value.trim();
+    if (!/^https?:\/\//i.test(href)) return alert("Use um endereço que comece com https://");
+    draft[key] = href;
+    el.href = href;
+    refreshBar();
+  }
 
   bar.querySelector(".se-discard").addEventListener("click", () => { draft = { ...saved }; apply(saved); markEditables(); refreshBar(); });
   bar.querySelector(".se-exit").addEventListener("click", () => { if (count() && !confirm("Sair sem salvar as alterações?")) return; exit(); });
@@ -255,7 +261,7 @@
     if (!access) return;
     // Converte o rascunho em valores salvos, só para as chaves que mudaram.
     const next = { ...saved };
-    Object.keys(draft).forEach(k => { if (draft[k] !== saved[k]) next[k] = draft[k]; });
+    Object.keys(draft).forEach(k => { if (changedValue(k)) next[k] = draft[k]; });
     const ok = await access.save(next);
     if (!ok) return;
     saved = next;

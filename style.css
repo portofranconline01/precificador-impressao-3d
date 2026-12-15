@@ -1582,6 +1582,8 @@ html.se-on { padding-top: 52px; }
 html.se-on [data-se] { outline: 2px dashed #b0715f; outline-offset: 3px; cursor: pointer; }
 html.se-on [data-se]:hover { background-color: #b0715f1a; }
 html.se-on img[data-se]:hover { filter: brightness(.92); }
+html.se-on [data-se="text"] { cursor: text; }
+html.se-on [data-se="text"]:focus { outline: 2px solid #b0715f; background-color: #fff; }
 .se-dialog { width: min(480px, calc(100vw - 24px)); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 30px 80px #2b2d4266; }
 .se-dialog::backdrop { background: #2b2d4266; }
 .se-form { display: grid; gap: 12px; padding: 22px; }
