@@ -799,8 +799,8 @@
     $("#admin-editor").hidden = !admin;
     $("#admin-signout").hidden = !admin;
     $("#admin-auth-status").textContent = admin ? `Conectado como ${currentAdmin.email}.` : "Entre com uma conta Supabase que tenha papel de administrador.";
-    if (admin) { fillRatesForm(); renderPieceCosts(); }
     window.P3DSite?.setAccess(admin, { upload: file => uploadOnePhoto(file), save: saveSite });
+    if (admin) { fillRatesForm(); renderPieceCosts(); }
     renderProducts();
   }
 
